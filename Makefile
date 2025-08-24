@@ -1,25 +1,58 @@
-ASSEMBLER = nasm
-CFLAGS = -f bin
-SRC_DIR = src
-BUILD_DIR = build
-SOURCE = $(wildcard $(SRC_DIR)/*.asm)
-OUTPUT = $(BUILD_DIR)/mmml_os.bin
+NAME = BOS
+
+ASM = i686-elf-as
+CC = i686-elf-gcc
 VM_EXEC = qemu-system-x86_64
 
-all: $(OUTPUT)
+SRC_DIR = src
+BUILD_DIR = build
 
-$(OUTPUT): $(SOURCE)
+.PHONY: all floppy_image kernel bootloader clean make_dirs run
+
+all: make_dirs floppy_image
+
+floppy_image: $(BUILD_DIR)/$(NAME).img
+
+$(BUILD_DIR)/$(NAME).img: bootloader kernel
+	@echo "Creating floppy image..."
+	@dd if=/dev/zero of=$@ bs=512 count=2880
+	@mkfs.fat -F 12 -n "MMML" $@
+	@dd if=$(BUILD_DIR)/bootloader/boot/boot.bin of=$@ conv=notrunc
+	@mcopy -i $@ $(BUILD_DIR)/bootloader/load/load.bin "::load.bin"
+	@mcopy -i $@ $(BUILD_DIR)/kernel/kernel.bin "::kernel.bin"
+	@mcopy -i $@ test.txt "::test.txt"
+	@echo "Compiling done!"
+
+
+bootloader: boot load
+
+boot: $(BUILD_DIR)/bootloader/boot/boot.bin
+
+$(BUILD_DIR)/bootloader/boot/boot.bin: make_dirs
+	@$(MAKE) -C $(SRC_DIR)/bootloader/boot BUILD_DIR=$(abspath $(BUILD_DIR))
+
+load: $(BUILD_DIR)/bootloader/load/load.bin
+
+$(BUILD_DIR)/bootloader/load/load.bin: make_dirs
+	@$(MAKE) -C $(SRC_DIR)/bootloader/load BUILD_DIR=$(abspath $(BUILD_DIR))
+
+
+kernel: $(BUILD_DIR)/kernel/kernel.bin
+
+$(BUILD_DIR)/kernel/kernel.bin: make_dirs
+	@$(MAKE) -C $(SRC_DIR)/kernel BUILD_DIR=$(abspath $(BUILD_DIR))
+
+make_dirs:
+	@echo "Creaiting build dirs..."
 	@mkdir -p $(BUILD_DIR)
-	@echo "Compiling..."
-	@$(ASSEMBLER) $(CFLAGS) -o $@ $^
-	@echo "Compile complete!"
-
-run:
-	@make all
-	@echo "Executing..."
-	@$(VM_EXEC) -audiodev sdl,id=pcspk -machine pcspk-audiodev=pcspk $(OUTPUT)
 
 clean:
 	@echo "Cleaning..."
-	@rm -f $(OUTPUT)
-	@echo "Build successfuly cleaned!"
+	@$(MAKE) -C $(SRC_DIR)/bootloader/boot BUILD_DIR=$(abspath $(BUILD_DIR)) clean
+	@$(MAKE) -C $(SRC_DIR)/bootloader/load BUILD_DIR=$(abspath $(BUILD_DIR)) clean
+	@$(MAKE) -C $(SRC_DIR)/kernel BUILD_DIR=$(abspath $(BUILD_DIR)) clean
+	@rm -rf $(BUILD_DIR)/*
+
+run: $(BUILD_DIR)/$(NAME).img
+	@echo "Executing..."
+	$(VM_EXEC) -audiodev sdl,id=pcspk -machine pcspk-audiodev=pcspk $<

@@ -1,0 +1,34 @@
+#include "gdt.h"
+
+GDTEntry GDT[] = {
+  GDT_ENTRY(0, 0, 0, 0), // NULL Descriptor
+
+  // Kernel 32-bit code segment
+  GDT_ENTRY(
+    0,
+    0x0FFFFF,
+    GDT_ACCESS_PRESENT |
+    GDT_ACCESS_LEVEL_0 |
+    GDT_ACCESS_CODE_SEGMENT |
+    GDT_ACCESS_CODE_READABLE,
+    GDT_FLAGS_32BIT | GDT_FLAGS_SIZE_4KIB
+  ),
+
+  // Kernel 32-bit data segment
+  GDT_ENTRY(
+    0,
+    0x0FFFFF,
+    GDT_ACCESS_PRESENT |
+    GDT_ACCESS_LEVEL_0 |
+    GDT_ACCESS_DATA_SEGMENT |
+    GDT_ACCESS_DATA_DIRECTION_NORMAL |
+    GDT_ACCESS_DATA_WRITEABLE,
+    GDT_FLAGS_32BIT | GDT_FLAGS_SIZE_4KIB
+  )
+};
+
+const GDTDescriptor GDT_DESCRIPTOR = {sizeof(GDT) - 1, GDT};
+
+void GDT_init() {
+  GDT_load((GDTDescriptor*)&GDT_DESCRIPTOR, GDT_CODE_SEGMENT, GDT_DATA_SEGMENT);
+}
