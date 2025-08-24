@@ -4,7 +4,7 @@ bool disk_initialize(Disk* disk, uint8_t drive_number) {
   uint8_t drive_type;
   uint16_t cylinders, sectors, heads;
 
-  if (!disk_get_drive_settings(disk->id, &drive_type, &cylinders, &sectors, &heads)) {
+  if (!disk_get_drive_settings(drive_number, &drive_type, &cylinders, &sectors, &heads)) {
     return false;
   }
 

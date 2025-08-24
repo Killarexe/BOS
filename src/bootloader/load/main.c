@@ -10,7 +10,7 @@ void end() {
 void __attribute__((cdecl)) start(unsigned int boot_drive) {
   clrscr();
 
-  printf("Initializing disk n%i...\n", boot_drive);
+  printf("Initializing disk %i...\n", boot_drive);
 
   Disk disk;
   if (!disk_initialize(&disk, boot_drive)) {

@@ -50,7 +50,6 @@ disk_get_drive_settings:
   push %ebp
   mov %esp, %ebp
 
-
   enter_real_mode
   .code16
 
