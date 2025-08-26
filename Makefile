@@ -16,7 +16,7 @@ floppy_image: $(BUILD_DIR)/$(NAME).img
 $(BUILD_DIR)/$(NAME).img: bootloader kernel
 	@echo "Creating floppy image..."
 	@dd if=/dev/zero of=$@ bs=512 count=2880
-	@mkfs.fat -F 12 -n "MMML" $@
+	@mkfs.fat -F 12 -n "BOS" $@
 	@dd if=$(BUILD_DIR)/bootloader/boot/boot.bin of=$@ conv=notrunc
 	@mcopy -i $@ $(BUILD_DIR)/bootloader/load/load.bin "::load.bin"
 	@mcopy -i $@ $(BUILD_DIR)/kernel/kernel.bin "::kernel.bin"

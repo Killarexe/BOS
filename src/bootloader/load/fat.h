@@ -9,7 +9,7 @@
 #define MAX_FILE_HANDLES 10
 #define ROOT_DIRECTORY_HANDLE -1
 
-#define MEMORY_FAT_ADDRESS ((void*)0x00200000)
+#define MEMORY_FAT_ADDRESS ((void*)0x00020000)
 #define MEMORY_FAT_SIZE 0x00010000
 
 typedef enum FATAttributes {
@@ -52,10 +52,12 @@ typedef struct FATDirectoryEntry {
   uint8_t _reserved;
   uint8_t created_time_tenths;
   uint16_t created_time;
+  uint16_t created_date;
   uint16_t accessed_date;
   uint16_t first_cluster_high;
   uint16_t modified_time;
   uint16_t modified_date;
+  uint16_t first_cluster_low;
   uint32_t size;
 } FATDirectoryEntry;
 

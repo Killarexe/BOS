@@ -1,6 +1,12 @@
 #include "disk.h"
 #include "fat.h"
 #include "stdio.h"
+#include "string.h"
+
+#define MEMORY_LOAD_KERNEL  ((void*)0x00030000)
+#define MEMORY_LOAD_SIZE    0x00010000
+#define MEMORY_KERNEL_ADDR  ((void*)0x00100000)
+typedef void (*KernelStart)();
 
 void end() {
   printf("Please reboot your computer...\n");
@@ -10,19 +16,47 @@ void end() {
 void __attribute__((cdecl)) start(unsigned int boot_drive) {
   clrscr();
 
-  printf("Initializing disk %i...\n", boot_drive);
+  printf("BOS Bootloader\n");
+
+  printf("\tInitializing disk...\n");
 
   Disk disk;
   if (!disk_initialize(&disk, boot_drive)) {
-    printf("Failed to init disk.\n");
+    printf("\tFailed to init disk.\n");
     end();
   }
 
-  printf("Initializing FAT system...");
+  printf("\tInitializing FAT system...\n");
   if (!FAT_initialize(&disk)) {
-    printf("Failed to init FAT system.\n");
+    printf("\tFailed to init FAT system.\n");
     end();
   }
 
-  while (1);
+  printf("\tOpening KERNEL.BIN...\n");
+  uint8_t* kernel_load_buffer = (uint8_t*)MEMORY_LOAD_KERNEL;
+  uint8_t* kernel = (uint8_t*)MEMORY_KERNEL_ADDR;
+
+  FATFile* file = FAT_open(&disk, "/kernel.bin");
+  uint32_t read;
+  uint8_t* kernel_buffer;
+
+  if (file == nullptr) {
+    end();
+  }
+
+  printf("\tReading KERNEL.BIN...\n");
+
+  while ((read = FAT_read(&disk, file, MEMORY_LOAD_SIZE, kernel_load_buffer))) {
+    memcpy(kernel_buffer, kernel_load_buffer, read);
+    kernel_buffer += read;
+  }
+
+  FAT_close(file);
+
+  printf("\tStarting kernel...\n");
+
+  KernelStart kernel_start = (KernelStart)kernel;
+  kernel_start();
+  
+  end();
 }

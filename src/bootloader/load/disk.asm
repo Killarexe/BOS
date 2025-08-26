@@ -121,7 +121,7 @@ disk_reset:
   enter_real_mode
   .code16
 
-  xor %ah, %ah
+  mov $0x00, %ah
   mov 8(%bp), %dl
   stc
   int $0x13
@@ -151,22 +151,26 @@ disk_read_raw:
   push %ebx
   push %es
 
-  mov 8(%bp), %dl
-  mov 12(%bp), %ch
+  mov 8(%bp), %dl   # DL = drive
+  mov 12(%bp), %ch  # CH = cylinder (low)
   mov 13(%bp), %cl
   shl $0x06, %cl
 
-  mov 16(%bp), %al
+  mov 16(%bp), %al  
   and $0x3F, %al
-  or %al, %cl
+  or %al, %cl # CL = sector + cylinder (high)
 
-  mov 20(%bp), %dh
-  mov 24(%bp), %al
+  mov 20(%bp), %dh  # DH = head
+  mov 24(%bp), %al  # AL = count
 
   linear_to_segment_offset 28(%bp), %es, %ebx, %bx
 
+  mov $0x02, %ah
+  stc
+  int $0x13  # Call int 0x13
+
   mov $0x01, %eax
-  sbb $0x00, %eax
+  sbb $0x00, %eax   # Bool return value
 
   pop %es
   pop %ebx
@@ -180,3 +184,4 @@ disk_read_raw:
 
   mov %ebp, %esp
   pop %ebp
+  ret

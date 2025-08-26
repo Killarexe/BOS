@@ -17,7 +17,7 @@ bool disk_initialize(Disk* disk, uint8_t drive_number) {
 }
 
 void disk_lba_to_chs(Disk* disk, uint32_t lba, uint16_t* cylinder_out, uint16_t* sector_out, uint16_t* head_out) {
-  *sector_out = lba % disk->sectors;
+  *sector_out = lba % disk->sectors + 1;
   *cylinder_out = (lba / disk->sectors) / disk->heads;
   *head_out = (lba / disk->sectors) % disk->heads;
 }
@@ -31,6 +31,7 @@ bool disk_read(Disk* disk, uint32_t lba, uint8_t sectors, void* data_out) {
     if (disk_read_raw(disk->id, cylinder, sector, head, sectors, data_out)) {
       return true;
     }
+  
     disk_reset(disk->id);
   }
 

@@ -4,8 +4,7 @@ GROUP_BUILD_DIR = $(BUILD_DIR)/kernel
 ASM = i686-elf-as
 CC = i686-elf-gcc
 
-CFLAGS = -g -ffreestanding -nostdlib
-LIBS = -lgcc
+CFLAGS = -ffreestanding -nostdlib -fno-builtin -fno-stack-protector
 LINKFLAGS = -T linker.ld -nostdlib
 
 C_SOURCES = $(wildcard *.c)
@@ -21,7 +20,8 @@ load: $(GROUP_BUILD_DIR)/kernel.bin
 
 $(GROUP_BUILD_DIR)/kernel.bin: $(OBJECTS_ASM) $(OBJECTS_C)
 	@echo "Linking kernel.bin..."
-	@$(CC) $(LINKFLAGS) -Wl,-Map=$(BUILD_DIR)/kernel.map -o $@ $^ $(LIBS)
+	@$(CC) $(LINKFLAGS) -Wl,-Map=$(BUILD_DIR)/load.map -o $(GROUP_BUILD_DIR)/kernel.elf $^ -lgcc
+	@i686-elf-objcopy -O binary $(GROUP_BUILD_DIR)/kernel.elf $@
 
 $(GROUP_BUILD_DIR)/c/%.o: %.c
 	@echo "Compiling $^..."
@@ -31,7 +31,7 @@ $(GROUP_BUILD_DIR)/c/%.o: %.c
 $(GROUP_BUILD_DIR)/asm/%.o: %.asm
 	@echo "Compiling $^..."
 	@mkdir -p $(@D)
-	@$(ASM) -n -g -o $@ $^ 
+	@$(ASM) --32 -o $@ $^ 
 
 make_dirs:
 	@mkdir -p $(GROUP_BUILD_DIR)
