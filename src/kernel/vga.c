@@ -1,8 +1,21 @@
 #include "vga.h"
+#include "io.h"
 
 uint16_t print_position = 0;
+uint8_t print_color = DEFAULT_COLOR;
 
-void vga_put_chr(char chr, uint8_t color) {
+void vga_scroll(uint8_t lines) {
+  uint16_t amount = VGA_WIDTH * lines;
+  for (uint16_t i = amount; i < VGA_BUFFER_SIZE; i++) {
+    VGA_BUFFER[i - amount] = VGA_BUFFER[i];
+  }
+  for (uint16_t i = VGA_BUFFER_SIZE - amount; i < VGA_BUFFER_SIZE; i++) {
+    VGA_BUFFER[i] = 0x0F00;
+  }
+  print_position -= amount;
+}
+
+void vga_put_chr(char chr) {
   switch (chr) {
     case '\n':
       print_position += VGA_WIDTH - print_position % VGA_WIDTH;
@@ -10,7 +23,7 @@ void vga_put_chr(char chr, uint8_t color) {
     
     case '\t':
       for (uint8_t i = 0; i < TAB_SIZE; i++) {
-        vga_put_chr(' ', color);
+        vga_put_chr(' ');
       }
       break;
 
@@ -19,10 +32,17 @@ void vga_put_chr(char chr, uint8_t color) {
       break;
 
     default:
-      vga_set_data(vga_data(chr, color), print_position);
+      vga_set_data(vga_data(chr, print_color), print_position);
       print_position++;
       break;
   }
+  if (print_position >= VGA_BUFFER_SIZE) {
+    vga_scroll(1);
+  }
+}
+
+void vga_set_color(uint8_t color) {
+  print_color = color;
 }
 
 void vga_set_print_position(uint16_t position) {
@@ -47,4 +67,34 @@ uint16_t vga_index(uint8_t x, uint8_t y) {
 
 void vga_set_data(uint16_t data, uint16_t index) {
   VGA_BUFFER[index] = data;
+}
+
+void cursor_enable(uint8_t start, uint8_t end) {
+  outb(0x03D4, 0x0A);
+  outb(0x03D5, (inb(0x03D5) & 0xC0) | start);
+
+  outb(0x03D4, 0x0B);
+  outb(0x03D5, (inb(0x03D5) & 0xE0) | end);
+}
+
+void cursor_disable() {
+  outb(0x03D4, 0x0A);
+  outb(0x03D5, 0x0A);
+}
+
+void cursor_set_position(uint16_t position) {
+  outb(0x03D4, 0x0F);
+  outb(0x03D5, (uint8_t)(position & 0xFF));
+
+  outb(0x03D4, 0x0E);
+  outb(0x03D5, (uint8_t)((position >> 8) & 0xFF));
+}
+
+uint16_t cursor_get_position() {
+  uint16_t position = 0;
+  outb(0x03D4, 0x0F);
+  position |= inb(0x03D5);
+  outb(0x03D4, 0x0E);
+  position |= ((uint16_t)inb(0x03D5)) << 8;
+  return position;
 }
