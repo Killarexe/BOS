@@ -1,6 +1,6 @@
 #include "idt.h"
 
-IDTEntry IDT[256] = {};
+IDTEntry IDT[256];
 
 const IDTDescriptor IDT_DESCRIPTOR = {sizeof(IDT) - 1, IDT};
 

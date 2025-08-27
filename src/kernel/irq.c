@@ -1,0 +1,40 @@
+#include "irq.h"
+#include "isr.h"
+#include "pic.h"
+#include "string.h"
+#include "vga.h"
+#include "stdio.h"
+
+IRQHandler IRQHandlers[16];
+
+void IRQ_handler(Registers* registers) {
+  uint8_t irq = registers->interrupt - PIC_MASTER_REMAP_OFFSET;
+
+  uint16_t isr = PIC_read_in_service_register();
+  uint16_t irr = PIC_read_IRQ_request_register();
+
+  if (IRQHandlers[irq] == nullptr) {
+    uint8_t previous_color = vga_get_color();
+    vga_set_color(vga_color(VGA_COLOR_LIGHT_RED, VGA_COLOR_BLACK));
+    printf("Kernel error: Unhandled IRQ %u! ISR: 0x%x, IRR=0x%x\n", irq, isr, irr);
+    vga_set_color(previous_color);
+  } else {
+    IRQHandlers[irq](registers);
+  }
+
+  PIC_send_EOI(irq);
+}
+
+void IRQ_init() {
+  PIC_setup(PIC_MASTER_REMAP_OFFSET, PIC_SLAVE_REMAP_OFFSET);
+  
+  for (uint8_t i = 0; i < 16; i++) {
+    ISR_register_handler(PIC_MASTER_REMAP_OFFSET + i, IRQ_handler);
+  }
+
+  enable_interrupts(true);
+}
+
+void IRQ_register_handler(uint8_t irq, IRQHandler handler) {
+  IRQHandlers[irq] = handler;
+}

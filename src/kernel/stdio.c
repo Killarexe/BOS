@@ -7,7 +7,7 @@
 
 void clrscr() {
   for (uint16_t i = 0; i < VGA_BUFFER_SIZE; i++) {
-    VGA_BUFFER[i] = 0x0F00;
+    VGA_BUFFER[i] = 0x00 | (uint16_t)(vga_get_color()) << 8;
   }
   vga_set_print_position(0);
 }

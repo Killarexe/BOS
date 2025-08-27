@@ -2,6 +2,7 @@
 #define ISR_H
 
 #include "stdint.h"
+#include "stdbool.h"
 
 typedef struct Registers {
   uint32_t ds;
@@ -11,6 +12,7 @@ typedef struct Registers {
   uint32_t ebp;
   uint32_t kernel_esp;
   uint32_t ebx;
+  uint32_t edx;
   uint32_t ecx;
   uint32_t eax;
 
@@ -25,6 +27,8 @@ typedef struct Registers {
 } __attribute__((packed)) Registers;
 
 typedef void (*ISRHandler)(Registers* registers);
+
+extern const char* const INTERRUPT_ERROR_NAMES[256];
 
 void __attribute__((cdecl)) ISR0();
 void __attribute__((cdecl)) ISR1();
@@ -288,5 +292,9 @@ extern ISRHandler ISR_handlers[256];
 void ISR_init();
 
 void __attribute__((cdecl)) ISR_handler(Registers* registers);
+
+void ISR_register_handler(uint8_t interrupt, ISRHandler handler);
+
+void enable_interrupts(bool enable);
 
 #endif

@@ -1,5 +1,6 @@
 #include "gdt.h"
 #include "idt.h"
+#include "irq.h"
 #include "isr.h"
 #include "string.h"
 #include "stdio.h"
@@ -26,6 +27,10 @@ void __attribute__((section(".entry"))) start(uint16_t boot_drive) {
   printf("Adding Interrupt handlers (ISR)... ");
   ISR_init();
   printf("\x1b\x02[OK]\n\x1b");
+
+  printf("Setup Interrupts (IRQ)... ");
+  IRQ_init();
+  printf("\x1b\x02[OK]\n\x1b");
   
   clrscr();
 
@@ -41,6 +46,6 @@ void __attribute__((section(".entry"))) start(uint16_t boot_drive) {
 
   cursor_enable(14, 15);
   cursor_set_position(vga_get_print_position());
-
+  
   while(1);
 }

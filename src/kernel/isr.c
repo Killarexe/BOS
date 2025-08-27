@@ -1,11 +1,12 @@
 #include "isr.h"
 #include "gdt.h"
 #include "idt.h"
+#include "panic.h"
+#include "string.h"
 #include "vga.h"
+#include "stdio.h"
 
-ISRHandler ISR_handlers[256] = {
-
-};
+ISRHandler ISR_handlers[256];
 
 void ISR_init() {
   IDT_set_interrupt(0, ISR0, GDT_CODE_SEGMENT, IDT_FLAGS_LEVEL_0 | IDT_FLAGS_GATE_32BIT_INTERRUPT);
@@ -270,11 +271,84 @@ void ISR_init() {
   }
 }
 
+const char* const INTERRUPT_ERROR_NAMES[256] = {
+  "Divide by zero error",
+  "Debug",
+  "Non-maskable Interrupt",
+  "Breakpoint",
+  "Overflow",
+  "Bound Range Exceeded",
+  "Invalid Opcode",
+  "Device Not Available",
+  "Double Fault",
+  "Coprocessor Segment Overrun",
+  "Invalid TSS",
+  "Segment Not Present",
+  "Stack-Segment Fault",
+  "General Protection Fault",
+  "Page Fault",
+  "",
+  "x87 Floating-Point Exception",
+  "Alignment Check",
+  "Machine Check",
+  "SIMD Floating-Point Exception",
+  "Virtualization Exception",
+  "Control Protection Exception ",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "Hypervisor Injection Exception",
+  "VMM Communication Exception",
+  "Security Exception",
+  "", "", "", "", "", "", "", "", "", "", "", "",
+  "", "", "", "", "", "", "", "", "", "", "", "",
+  "", "", "", "", "", "", "", "", "", "", "", "",
+  "", "", "", "", "", "", "", "", "", "", "", "",
+  "", "", "", "", "", "", "", "", "", "", "", "",
+  "", "", "", "", "", "", "", "", "", "", "", "",
+  "", "", "", "", "", "", "", "", "", "", "", "",
+  "", "", "", "", "", "", "", "", "", "", "", "",
+  "", "", "", "", "", "", "", "", "", "", "", "",
+  "", "", "", "", "", "", "", "", "", "", "", "",
+  "", "", "", "", "", "", "", "", "", "", "", "",
+  "", "", "", "", "", "", "", "", "", "", "", "",
+  "", "", "", "", "", "", "", "", "", "", "", "",
+  "", "", "", "", "", "", "", "", "", "", "", "",
+  "", "", "", "", "", "", "", "", "", "", "", "",
+  "", "", "", "", "", "", "", "", "", "", "", "",
+  "", "", "", "", "", "", "", "", "", "", "", "",
+  "", "", "", "", "", "", "", "", "", "", "", "",
+  "", "", "", "", "", "", "", "", ""
+};
+
 void __attribute__((cdecl)) ISR_handler(Registers* registers) {
   if (ISR_handlers[registers->interrupt]) {
     ISR_handlers[registers->interrupt](registers);
+  } else if (registers->interrupt >= 32) {
+    uint16_t previous_position = vga_get_print_position();
+    uint8_t previous_color = vga_get_color();
+    vga_set_print_position(0);
+    vga_set_color(vga_color(VGA_COLOR_LIGHT_RED, VGA_COLOR_BLACK));
+    printf("Unhandled interrupt %d!" ,registers->interrupt);
+    vga_set_color(previous_color);
+    vga_set_print_position(previous_position);
+  }else {
+    panic("Unhandled interrupt", INTERRUPT_ERROR, registers);
+  }
+}
+
+void ISR_register_handler(uint8_t interrupt, ISRHandler handler) {
+  ISR_handlers[interrupt] = handler;
+  IDT_enable_interrupt(interrupt, true);
+}
+
+void enable_interrupts(bool enable) {
+  if (enable) {
+    __asm__ volatile("sti":::);
   } else {
-    vga_set_data(vga_data('E', vga_color(VGA_COLOR_WHITE, VGA_COLOR_RED)), 0);
-    //TODO: Add kernel panic error
+    __asm__ volatile("cli":::);
   }
 }

@@ -36,6 +36,8 @@ void vga_put_chr(char chr);
 
 void vga_set_color(uint8_t color);
 
+uint8_t vga_get_color();
+
 void vga_set_print_position(uint16_t position);
 
 uint16_t vga_get_print_position();

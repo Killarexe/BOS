@@ -45,6 +45,10 @@ void vga_set_color(uint8_t color) {
   print_color = color;
 }
 
+uint8_t vga_get_color() {
+  return print_color;
+}
+
 void vga_set_print_position(uint16_t position) {
   print_position = position;
 }
@@ -79,7 +83,7 @@ void cursor_enable(uint8_t start, uint8_t end) {
 
 void cursor_disable() {
   outb(0x03D4, 0x0A);
-  outb(0x03D5, 0x0A);
+  outb(0x03D5, 0x20);
 }
 
 void cursor_set_position(uint16_t position) {
