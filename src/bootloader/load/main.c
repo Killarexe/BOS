@@ -6,6 +6,7 @@
 #define MEMORY_LOAD_KERNEL  ((void*)0x00030000)
 #define MEMORY_LOAD_SIZE    0x00010000
 #define MEMORY_KERNEL_ADDR  ((void*)0x00100000)
+
 typedef void (*KernelStart)();
 
 void end() {
@@ -38,7 +39,7 @@ void __attribute__((cdecl)) start(unsigned int boot_drive) {
 
   FATFile* file = FAT_open(&disk, "/kernel.bin");
   uint32_t read;
-  uint8_t* kernel_buffer;
+  uint8_t* kernel_buffer = kernel;
 
   if (file == nullptr) {
     end();

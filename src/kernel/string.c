@@ -1,5 +1,5 @@
 #include "string.h"
-#include "types.h"
+#include "stdint.h"
 
 void* memcpy(void* dst, const void* src, uint16_t num) {
   uint8_t* result = dst;

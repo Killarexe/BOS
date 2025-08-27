@@ -1,7 +1,7 @@
 #ifndef STRING_H
 #define STRING_H
 
-#include "types.h"
+#include "stdint.h"
 
 #define nullptr (void*)0
 

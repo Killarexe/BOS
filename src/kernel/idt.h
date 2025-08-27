@@ -1,7 +1,8 @@
 #ifndef IDT_H
 #define IDT_H
 
-#include "types.h"
+#include "stdint.h"
+#include "stdbool.h"
 
 typedef enum IDTEntryFlags {
   IDT_FLAGS_GATE_TASK = 0x05,

@@ -2,8 +2,8 @@
 #include "stdint.h"
 
 void* memcpy(void* dst, const void* src, uint16_t num) {
-  uint8_t* result = dst;
-  const uint8_t* source = src;
+  uint8_t* result = (uint8_t*)dst;
+  const uint8_t* source = (const uint8_t*)src;
   for (uint16_t i = 0; i < num; i++) {
     result[i] = source[i];
   }
@@ -11,7 +11,7 @@ void* memcpy(void* dst, const void* src, uint16_t num) {
 }
 
 void* memset(void* ptr, int value, uint16_t num) {
-  uint8_t* pointer = ptr;
+  uint8_t* pointer = (uint8_t*)ptr;
   for (uint16_t i = 0; i < num; i++) {
     pointer[i] = (uint8_t)value;
   }
@@ -19,8 +19,8 @@ void* memset(void* ptr, int value, uint16_t num) {
 }
 
 int memcmp(const void* ptr1, const void* ptr2, uint16_t num) {
-  const uint8_t* pointer1 = ptr1;
-  const uint8_t* pointer2 = ptr2;
+  const uint8_t* pointer1 = (const uint8_t*)ptr1;
+  const uint8_t* pointer2 = (const uint8_t*)ptr2;
 
   for (uint16_t i = 0; i < num; i++) {
     if (pointer1[i] != pointer2[i]) {

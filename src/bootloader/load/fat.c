@@ -109,7 +109,7 @@ uint32_t FAT_get_next_cluster(uint32_t current_cluster) {
   uint32_t fat_index = current_cluster * 3 / 2;
   
   if (current_cluster % 2 == 0) {
-    return (*(uint16_t*)(fat + fat_index)) & 0xFFFF;
+    return (*(uint16_t*)(fat + fat_index)) & 0x0FFF;
   } 
 
   return (*(uint16_t*)(fat + fat_index)) >> 4;
@@ -152,7 +152,7 @@ uint32_t FAT_read(Disk *disk, FATFile *file, unsigned int byte_count, void *data
           break;
         }
 
-        if (!disk_read(disk, FAT_cluster_to_lba(file_data->current_cluster), 1, file_data->buffer)) {
+        if (!disk_read(disk, FAT_cluster_to_lba(file_data->current_cluster) + file_data->current_sector_in_cluster, 1, file_data->buffer)) {
           printf("\tFAT Error: Failed to read file.\n");
           break;
         }

@@ -1,8 +1,7 @@
 #ifndef MATH_H
 #define MATH_H
 
-#include "stdint.h"
-
-uint32_t min(uint32_t a, uint32_t b);
+#define min(a, b) ((a) < (b) ? (a) : (b))
+#define max(a, b) ((a) > (b) ? (a) : (b))
 
 #endif

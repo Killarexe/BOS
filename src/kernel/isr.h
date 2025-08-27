@@ -1,7 +1,7 @@
 #ifndef ISR_H
 #define ISR_H
 
-#include "types.h"
+#include "stdint.h"
 
 typedef struct Registers {
   uint32_t ds;
