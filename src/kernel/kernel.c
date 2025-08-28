@@ -2,6 +2,8 @@
 #include "idt.h"
 #include "irq.h"
 #include "isr.h"
+#include "keyboard.h"
+#include "shell.h"
 #include "string.h"
 #include "stdio.h"
 #include "vga.h"
@@ -31,21 +33,17 @@ void __attribute__((section(".entry"))) start(uint16_t boot_drive) {
   printf("Setup Interrupts (IRQ)... ");
   IRQ_init();
   printf("\x1b\x02[OK]\n\x1b");
-  
-  clrscr();
 
-  printf(" \x1b\xF0           \x1b\x0F     \x1b\xF0       \x1b\x0F     \x1b\xF0         \n\x1b");
-  printf("\x1b\x80  \x1b\xF0   \x1b\x80     \x1b\xF0   \x1b\x0F  \x1b\xF0   \x1b\x80     \x1b\xF0   \x1b\x0F  \x1b\xF0   \x1b\x80     \x1b\xF0   \n\x1b");
-  printf(" \x1b\x80 \x1b\xF0   \x1b\x0F    \x1b\x80 \x1b\xF0   \x1b\x0F \x1b\xF0   \x1b\x0F     \x1b\x80  \x1b\xF0   \x1b\x80 \x1b\xF0   \x1b\x0F    \x1b\x80   \n\x1b");
-  printf(" \x1b\x80 \x1b\xF0          \x1b\x0F \x1b\x80 \x1b\xF0   \x1b\x0F      \x1b\x80 \x1b\xF0   \x1b\x80  \x1b\xF0         \n\x1b");
-  printf(" \x1b\x80 \x1b\xF0   \x1b\x80     \x1b\xF0   \x1b\x80 \x1b\xF0   \x1b\x0F      \x1b\x80 \x1b\xF0   \x1b\x0F \x1b\x80        \x1b\xF0   \n\x1b");
-  printf(" \x1b\x80 \x1b\xF0   \x1b\x0F    \x1b\x80 \x1b\xF0   \x1b\x80  \x1b\xF0   \x1b\x0F     \x1b\xF0   \x1b\x0F  \x1b\xF0   \x1b\x0F    \x1b\x80 \x1b\xF0   \n\x1b");
-  printf(" \x1b\xF0           \x1b\x0F  \x1b\x80   \x1b\xF0       \x1b\x80 \x1b\x0F  \x1b\x80  \x1b\xF0         \n\x1b");
-  printf("\x1b\x80           \x1b\x0F     \x1b\x80       \x1b\x0F     \x1b\x80         \n\x1b");
-  printf("        B\x1b\x07\x61sic \x1b\x0FO\x1b\x07perating \x1b\x0FS\x1b\x07ystem\n\x1b\x0F       Version 1.0.0 by Killar.\n\n");
+  printf("Setup Keyboard... ");
+  keyboard_init();
+  printf("\x1b\x02[OK]\n\x1b");
 
-  cursor_enable(14, 15);
-  cursor_set_position(vga_get_print_position());
+  printf("Initializing Shell (BOSS)... ");
+
+  Shell shell;
+  shell_init(&shell);
   
-  while(1);
+  while(1) {
+    shell_update(&shell);
+  }
 }

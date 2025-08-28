@@ -18,11 +18,16 @@ void IRQ_handler(Registers* registers) {
     vga_set_color(vga_color(VGA_COLOR_LIGHT_RED, VGA_COLOR_BLACK));
     printf("Kernel error: Unhandled IRQ %u! ISR: 0x%x, IRR=0x%x\n", irq, isr, irr);
     vga_set_color(previous_color);
+    cursor_set_position(vga_get_print_position());
   } else {
     IRQHandlers[irq](registers);
   }
 
   PIC_send_EOI(irq);
+}
+
+void timer_interrupt_handler(Registers* _registers) {
+  return;
 }
 
 void IRQ_init() {
@@ -31,6 +36,8 @@ void IRQ_init() {
   for (uint8_t i = 0; i < 16; i++) {
     ISR_register_handler(PIC_MASTER_REMAP_OFFSET + i, IRQ_handler);
   }
+
+  IRQ_register_handler(0, timer_interrupt_handler);
 
   enable_interrupts(true);
 }
