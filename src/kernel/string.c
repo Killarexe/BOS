@@ -76,3 +76,17 @@ char* strcpy(char* dst, const char* src) {
   *dst = '\0';
   return result;
 }
+
+int strcmp(const char* lhs, const char* rhs) {
+  while(*lhs && *rhs) {
+    if (*lhs != *rhs) {
+      return -1;
+    }
+    lhs++;
+    rhs++;
+  }
+  if (*lhs || *rhs) {
+    return 1;
+  }
+  return 0;
+}

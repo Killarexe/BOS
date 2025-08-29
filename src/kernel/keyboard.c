@@ -22,6 +22,35 @@ const char QWERTY_LAYOUT[256] = {
   0, 0, 0, '+', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 };
 
+const char AZERTY_LAYOUT[256] = {
+  0, 0, '&', '\xE9', '"', '\'', '(', '-', '\xE8', '_', '\xE7', '\xE0', ')', '=', '\b',
+  '\t', 'a', 'z', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', '^', '$', '\n',
+  0, 'q', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'm', '\xF9', '*',
+  0, '<', 'w', 'x', 'c', 'v', 'b', 'n', ',', ';', ':', '!', 0,
+  '*', 0, ' ', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '-',
+  0, 0, 0, '+', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0,
+
+  0, 0, '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '\xB0', '+', '\b',
+  '\t', 'A', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '{', '}', '\n',
+  0, 'Q', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'M', '%', '\xB5',
+  0, '>', 'W', 'X', 'C', 'V', 'B', 'N', '?', '.', '/', '\xA7', 0,
+  '*', 0, ' ', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '-',
+  0, 0, 0, '+', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+};
+
+const char* LAYOUT_NAMES[2] = {
+  "en",
+  "fr"
+};
+
+const char* LAYOUTS[2] = {
+  QWERTY_LAYOUT,
+  AZERTY_LAYOUT
+};
+
 Keyboard keyboard;
 
 void keyboard_update_leds() { // FIXME: bugs out
@@ -184,6 +213,10 @@ KeyboardStatus keybord_get_status() {
 void keyboard_set_status(KeyboardStatus status) {
   keyboard.status = status;
   keyboard_update_leds();
+}
+
+const char* keyboard_get_layout() {
+  return keyboard.current_layout;
 }
 
 void keyboard_set_layout(const char* layout) {

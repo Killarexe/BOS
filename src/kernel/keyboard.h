@@ -13,6 +13,9 @@
 extern const char QWERTY_LAYOUT[256];
 extern const char AZERTY_LAYOUT[256];
 
+extern const char* LAYOUT_NAMES[2];
+extern const char* LAYOUTS[2];
+
 typedef enum KeyboardStatus {
   KEYBOARD_STATUS_CTRL = 0x01,
   KEYBOARD_STATUS_ALT = 0x02,
@@ -47,6 +50,8 @@ KeyEvent keyboard_get_input();
 KeyboardStatus keybord_get_status();
 
 void keyboard_set_status(KeyboardStatus status);
+
+const char* keyboard_get_layout();
 
 void keyboard_set_layout(const char* layout);
 

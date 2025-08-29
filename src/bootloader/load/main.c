@@ -7,7 +7,7 @@
 #define MEMORY_LOAD_SIZE    0x00010000
 #define MEMORY_KERNEL_ADDR  ((void*)0x00100000)
 
-typedef void (*KernelStart)();
+typedef void (*KernelStart)(uint16_t boot_drive);
 
 void end() {
   printf("Please reboot your computer...\n");
@@ -57,7 +57,7 @@ void __attribute__((cdecl)) start(unsigned int boot_drive) {
   printf("\tStarting kernel...\n");
 
   KernelStart kernel_start = (KernelStart)kernel;
-  kernel_start();
+  kernel_start(boot_drive);
   
   end();
 }

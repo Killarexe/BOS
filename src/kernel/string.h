@@ -12,5 +12,6 @@ int memcmp(const void* ptr1, const void* ptr2, uint16_t num);
 unsigned strlen(const char* str);
 const char* strchr(const char* str, char chr);
 char* strcpy(char* dst, const char* src);
+int strcmp(const char* lhs, const char* rhs);
 
 #endif

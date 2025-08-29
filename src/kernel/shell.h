@@ -8,6 +8,8 @@
 typedef struct Shell {
   char input[SHELL_MAX_INPUT_SIZE];
   uint8_t input_index;
+  char* commands[SHELL_MAX_INPUT_SIZE / 2];
+  char last_exit_code;
 } Shell;
 
 void shell_init(Shell* shell);

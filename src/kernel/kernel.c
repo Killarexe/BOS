@@ -42,7 +42,7 @@ void __attribute__((section(".entry"))) start(uint16_t boot_drive) {
 
   Shell shell;
   shell_init(&shell);
-  
+
   while(1) {
     shell_update(&shell);
   }

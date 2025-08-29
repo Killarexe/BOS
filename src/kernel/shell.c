@@ -4,6 +4,9 @@
 #include "stdio.h"
 #include "string.h"
 #include "vga.h"
+#include "ctype.h"
+#include "commands.h"
+
 
 void shell_init(Shell* shell) {
   memset(shell, 0, sizeof(Shell));
@@ -61,8 +64,50 @@ void shell_read_line(Shell* shell) {
   }
 }
 
+uint8_t shell_parse_line(Shell* shell) {
+  char* line = shell->input;
+  uint8_t index = 0;
+
+  while (*line) {
+    while (isspace(*line)) {
+      *line = '\0';
+      line++;
+    }
+    shell->commands[index] = line;
+    index++;
+    while (!isspace(*line) && *line) {
+      line++;
+    }
+  }
+  return index;
+}
+
+void shell_execute_line(Shell* shell, uint8_t commands_size) {
+  char** args = shell->commands;
+  bool command_found = false;
+
+  for (uint8_t i = 0; i < sizeof(BUILTIN_COMMANDS_STR) / sizeof(char*); i++) {
+    if (strcmp(args[0], BUILTIN_COMMANDS_STR[i]) == 0) {
+      shell->last_exit_code = (*BUILTIN_COMMANDS_FUNC[i])(commands_size, args);
+      command_found = true;
+      break;
+    }
+  }
+
+  if (!command_found) {
+    printf("Command not found: \"%s\"\n", args[0]);
+  }
+
+  memset(shell->commands, 0, commands_size); // Safety measure
+}
+
 void shell_update(Shell* shell) {
   printf("> ");
   cursor_set_position(vga_get_print_position());
   shell_read_line(shell);
+  uint8_t commands_size = shell_parse_line(shell);
+  
+  if (commands_size != 0) {
+    shell_execute_line(shell, commands_size);
+  }
 }

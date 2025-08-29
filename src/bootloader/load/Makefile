@@ -3,7 +3,6 @@ GROUP_BUILD_DIR = $(BUILD_DIR)/bootloader/load
 
 ASM = i686-elf-as
 CC = i686-elf-gcc
-LD = i686-elf-ld
 
 CFLAGS = -std=c99 -g -ffreestanding -nostdlib -fno-builtin -fno-stack-protector
 LINKFLAGS = -T linker.ld -nostdlib
