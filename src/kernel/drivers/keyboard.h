@@ -1,7 +1,7 @@
 #ifndef KEYBOARD_H
 #define KEYBOARD_H
 
-#include "isr.h"
+#include "../interrupts/isr.h"
 #include "stdint.h"
 #include "stdbool.h"
 

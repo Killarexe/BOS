@@ -1,7 +1,7 @@
 #include "panic.h"
-#include "isr.h"
+#include "interrupts/isr.h"
 #include "stdio.h"
-#include "vga.h"
+#include "drivers/vga.h"
 
 void panic(const char* error_message, PanicType panic_type, ...) {
   vga_set_color(vga_color(VGA_COLOR_WHITE, VGA_COLOR_RED));

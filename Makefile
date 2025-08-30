@@ -55,4 +55,4 @@ clean:
 
 run: $(BUILD_DIR)/$(NAME).img
 	@echo "Executing..."
-	$(VM_EXEC) -audiodev sdl,id=pcspk -machine pcspk-audiodev=pcspk $<
+	$(VM_EXEC) -audiodev sdl,id=pcspk -machine pcspk-audiodev=pcspk -hda $<

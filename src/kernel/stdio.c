@@ -3,7 +3,7 @@
 #include "stdint.h"
 #include "stdbool.h"
 
-#include "vga.h"
+#include "drivers/vga.h"
 
 void clrscr() {
   for (uint16_t i = 0; i < VGA_BUFFER_SIZE; i++) {

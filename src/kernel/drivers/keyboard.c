@@ -1,6 +1,6 @@
 #include "keyboard.h"
 #include "io.h"
-#include "irq.h"
+#include "interrupts/irq.h"
 #include "string.h"
 
 const char QWERTY_LAYOUT[256] = {

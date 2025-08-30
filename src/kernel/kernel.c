@@ -1,12 +1,13 @@
+#include "drivers/ata.h"
 #include "gdt.h"
-#include "idt.h"
-#include "irq.h"
-#include "isr.h"
-#include "keyboard.h"
-#include "shell.h"
+#include "interrupts/idt.h"
+#include "interrupts/isr.h"
+#include "interrupts/irq.h"
+#include "drivers/keyboard.h"
+#include "shell/shell.h"
 #include "string.h"
 #include "stdio.h"
-#include "vga.h"
+#include "drivers/vga.h"
 
 extern uint8_t __bss_start;
 extern uint8_t __end;
@@ -33,6 +34,8 @@ void __attribute__((section(".entry"))) start(uint16_t boot_drive) {
   printf("Setup Interrupts (IRQ)... ");
   IRQ_init();
   printf("\x1b\x02[OK]\n\x1b");
+
+  ata_init();
 
   printf("Setup Keyboard... ");
   keyboard_init();

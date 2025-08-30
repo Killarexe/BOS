@@ -1,9 +1,9 @@
 #include "shell.h"
 
-#include "keyboard.h"
+#include "../drivers/keyboard.h"
 #include "stdio.h"
 #include "string.h"
-#include "vga.h"
+#include "../drivers/vga.h"
 #include "ctype.h"
 #include "commands.h"
 

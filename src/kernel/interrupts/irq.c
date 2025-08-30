@@ -1,9 +1,9 @@
 #include "irq.h"
 #include "isr.h"
-#include "pic.h"
-#include "string.h"
-#include "vga.h"
+#include "../drivers/pic.h"
+#include "../drivers/vga.h"
 #include "stdio.h"
+#include "string.h"
 
 IRQHandler IRQHandlers[16];
 
@@ -38,6 +38,7 @@ void IRQ_init() {
   }
 
   IRQ_register_handler(0, timer_interrupt_handler);
+  IRQ_register_handler(7, timer_interrupt_handler);
 
   enable_interrupts(true);
 }

@@ -1,11 +1,13 @@
 #include "commands.h"
 #include "stdint.h"
 #include "stdio.h"
-#include "vga.h"
+#include "../drivers/vga.h"
 #include "panic.h"
 #include "string.h"
-#include "keyboard.h"
-#include "io.h"
+#include "../drivers/keyboard.h"
+#include "../io.h"
+#include "../drivers/ata.h"
+#include <stdio.h>
 
 uint8_t shell_clear_command(uint8_t argc, char** argv) {
   clrscr();
@@ -31,6 +33,15 @@ uint8_t shell_reboot_command(uint8_t argc, char** argv) {
 }
 
 uint8_t shell_rm_command(uint8_t argc, char** argv) {
+  uint8_t buffer[512];
+  ata_read_sector(0, buffer);
+  for (uint16_t i = 0; i < 512; i++) {
+    printf("0x%x, ", buffer[i]);
+    if (i % 13 == 12) {
+      putc('\n');
+    }
+  }
+  putc('\n');
   return 0;
 }
 

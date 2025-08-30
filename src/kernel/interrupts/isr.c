@@ -3,7 +3,7 @@
 #include "idt.h"
 #include "panic.h"
 #include "string.h"
-#include "vga.h"
+#include "../drivers/vga.h"
 #include "stdio.h"
 
 ISRHandler ISR_handlers[256];
