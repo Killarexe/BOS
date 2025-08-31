@@ -9,6 +9,7 @@ uint8_t shell_reboot_command(uint8_t argc, char** argv);
 uint8_t shell_rm_command(uint8_t argc, char** argv);
 uint8_t shell_stclr_command(uint8_t argc, char** argv);
 uint8_t shell_stkbd_command(uint8_t argc, char** argv);
+uint8_t shell_lsdevs_command(uint8_t argc, char** argv);
 uint8_t shell_ping_command(uint8_t argc, char** argv);
 uint8_t shell_help_command(uint8_t argc, char** argv);
 
@@ -26,6 +27,7 @@ static const char* BUILTIN_COMMANDS_STR[] = {
   "rm",
   "stclr",
   "stkbd",
+  "lsdevs",
   "ping",
   "help"
 };
@@ -44,6 +46,7 @@ static uint8_t (*BUILTIN_COMMANDS_FUNC[]) (uint8_t, char**) = {
   &shell_rm_command,
   &shell_stclr_command,
   &shell_stkbd_command,
+  &shell_lsdevs_command,
   &shell_ping_command,
   &shell_help_command
 };

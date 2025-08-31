@@ -1,13 +1,12 @@
 #include "commands.h"
 #include "stdint.h"
-#include "stdio.h"
+#include "../stdio.h"
 #include "../drivers/vga.h"
-#include "panic.h"
+#include "../panic.h"
 #include "string.h"
 #include "../drivers/keyboard.h"
 #include "../io.h"
-#include "../drivers/ata.h"
-#include <stdio.h>
+#include "../drivers/device.h"
 
 uint8_t shell_clear_command(uint8_t argc, char** argv) {
   clrscr();
@@ -33,15 +32,6 @@ uint8_t shell_reboot_command(uint8_t argc, char** argv) {
 }
 
 uint8_t shell_rm_command(uint8_t argc, char** argv) {
-  uint8_t buffer[512];
-  ata_read_sector(0, buffer);
-  for (uint16_t i = 0; i < 512; i++) {
-    printf("0x%x, ", buffer[i]);
-    if (i % 13 == 12) {
-      putc('\n');
-    }
-  }
-  putc('\n');
   return 0;
 }
 
@@ -85,6 +75,27 @@ uint8_t shell_stkbd_command(uint8_t argc, char** argv) {
   vga_set_color(previous_color);
   return 1;
 }
+
+uint8_t shell_lsdevs_command(uint8_t argc, char** argv) {
+  uint16_t device_count = device_manager_get_device_count();
+  if (device_count == 0) {
+    printf("No device found.\n");
+    return 0;
+  }
+
+  for (uint16_t i = 0; i < device_count; i++) {
+    Device* device = device_manager_get(i);
+    char* type = "Unknown";
+    if (device->type == DEVICE_TYPE_BYTE) {
+      type = "Byte";
+    } else if (device->type == DEVICE_TYPE_BLOCK) {
+      type = "Block";
+    }
+    printf("\t- %s: uid: %d, type: %s\n", device->name, device->uinque_id, type);
+  }
+
+  return 0;
+} 
 
 uint8_t shell_ping_command(uint8_t argc, char** argv) {
   printf("pong!\n");

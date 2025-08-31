@@ -1,46 +1,44 @@
 #ifndef ATA_H
 #define ATA_H
 
+#include "device.h"
 #include "stdint.h"
 
-#define ATA_PRIMARY_DATA 0x1F0
-#define ATA_PRIMARY_ERROR 0x1F1
-#define ATA_PRIMARY_SECTOR_COUNT 0x1F2
-#define ATA_PRIMARY_SECTOR 0x1F3
-#define ATA_PRIMARY_CYLINDER_LOW 0x1F4
-#define ATA_PRIMARY_CYLINDER_HIGH 0x1F5
-#define ATA_PRIMARY_DRIVE 0x1F6
-#define ATA_PRIMARY_STATUS 0x1F7
-#define ATA_PRIMARY_COMMAND 0x1F7
+#define ATA_PRIMARY_BASE_REGISTER_PORT 0x1F0
+#define ATA_PRIMARY_BASE_CONTROL_PORT 0x3F6
 
-#define ATA_PRIMARY_ALTERNATE_STATUS 0x3F6
-#define ATA_PRIMARY_DEVICE_CONTROL 0x3F6
-#define ATA_PRIMARY_DRIVE_ADDRESS 0x3F7
+#define ATA_SECONDARY_BASE_RESGISTER_PORT 0x170
+#define ATA_SECONDARY_BASE_CONTROL_PORT 0x376
 
+#define ATA_REGISTER_DATA               0x00
+#define ATA_REGISTER_ERROR              0x01
+#define ATA_REGISTER_SECTOR_COUNT       0x02
+#define ATA_REGISTER_BLOCK_ADDRESS_LOW  0x03
+#define ATA_REGISTER_BLOCK_ADDRESS_MID  0x04
+#define ATA_REGISTER_BLOCK_ADDRESS_HIGH 0x05
+#define ATA_REGISTER_DRIVE              0x06
+#define ATA_REGISTER_STATUS             0x07
+#define ATA_REGISTER_COMMAND            0x07
 
-#define ATA_SECONDARY_DATA 0x170
-#define ATA_SECONDARY_ERROR 0x171
-#define ATA_SECONDARY_SECTOR_COUNT 0x172
-#define ATA_SECONDARY_SECTOR 0x173
-#define ATA_SECONDARY_CYLINDER_LOW 0x174
-#define ATA_SECONDARY_CYLINDER_HIGH 0x175
-#define ATA_SECONDARY_DRIVE 0x176
-#define ATA_SECONDARY_STATUS 0x177
-#define ATA_SECONDARY_COMMAND 0x177
-
-#define ATA_SECONDARY_ALTERNATE_STATUS 0x376
-#define ATA_SECONDARY_DEVICE_CONTROL 0x376
-#define ATA_SECONDARY_DRIVE_ADDRESS 0x377
+#define ATA_CONTROL_ALTERNATE_STATUS  0x00
+#define ATA_CONTROL_DEVICE_CONTROL    0x00
+#define ATA_CONTROL_DRIVE_ADDRESS     0x01
 
 #define ATA_COMMAND_READ_PIO 0x20
-#define ATA_COMMAND_READ_PIO_EXT 0x24
-#define ATA_COMMAND_
+#define ATA_COMMAND_WRITE_PIO 0x30
+#define ATA_COMMAND_IDENTIFY 0xEC
+
+#define ATA_DRIVE_MASTER 0xA0
+#define ATA_DRIVE_SLAVE 0xB0
+
+#define ATA_SECTOR_SIZE 512
 
 typedef enum ATAStatus {
+  ATA_STATUS_NO_DRIVE = 0x00,
   ATA_STATUS_ERROR = 0x01,
   ATA_STATUS_INDEX = 0x02,
   ATA_STATUS_CORRECTED = 0x04,
-  ATA_STATUS_DRQ = 0x08,
+  ATA_STATUS_DATA_REQUEST = 0x08,
   ATA_STATUS_SERVICE_REQUEST = 0x10,
   ATA_STATUS_DRIVE_FAULT = 0x20,
   ATA_STATUS_READY = 0x40,
@@ -58,10 +56,19 @@ typedef enum ATAError {
   ATA_ERROR_BAD_BLOCK = 0x80,
 } ATAError;
 
-void ata_init();
+typedef struct ATADrive {
+  uint16_t base_register;
+  uint16_t base_control;
+  bool is_slave;
+  bool present;
+  uint32_t sector_count;
+  char model_name[41];
+} ATADrive;
 
-void ata_wait_ready();
+bool ata_probe();
 
-void ata_read_sector(uint32_t lba, uint8_t* buffer);
+bool ata_read(Device* device, uint32_t block_address, uint8_t* buffer, uint32_t sector_count);
+
+bool ata_write(Device* device, uint32_t block_address, uint8_t* buffer, uint32_t sector_count);
 
 #endif

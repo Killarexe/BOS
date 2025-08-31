@@ -1,4 +1,5 @@
 #include "drivers/ata.h"
+#include "drivers/device.h"
 #include "gdt.h"
 #include "interrupts/idt.h"
 #include "interrupts/isr.h"
@@ -35,7 +36,10 @@ void __attribute__((section(".entry"))) start(uint16_t boot_drive) {
   IRQ_init();
   printf("\x1b\x02[OK]\n\x1b");
 
-  ata_init();
+  printf("Starting Device Manager... ");
+  device_manager_init();
+  ata_probe();
+  printf("\x1b\x02[OK]\n\x1b");
 
   printf("Setup Keyboard... ");
   keyboard_init();
@@ -45,7 +49,7 @@ void __attribute__((section(".entry"))) start(uint16_t boot_drive) {
 
   Shell shell;
   shell_init(&shell);
-
+  
   while(1) {
     shell_update(&shell);
   }
