@@ -1,5 +1,6 @@
 #include "drivers/ata.h"
 #include "drivers/device.h"
+#include "drivers/pci.h"
 #include "gdt.h"
 #include "interrupts/idt.h"
 #include "interrupts/isr.h"
@@ -36,6 +37,10 @@ void __attribute__((section(".entry"))) start(uint16_t boot_drive) {
   IRQ_init();
   printf("\x1b\x02[OK]\n\x1b");
 
+  printf("Starting PCI Manager...");
+  pci_probe();
+  printf("\x1b\x02[OK]\n\x1b");
+
   printf("Starting Device Manager... ");
   device_manager_init();
   ata_probe();
@@ -49,6 +54,19 @@ void __attribute__((section(".entry"))) start(uint16_t boot_drive) {
 
   Shell shell;
   shell_init(&shell);
+
+  for (uint8_t id = 0; id < pci_get_device_count(); id++) {
+    PCIDevice* device = pci_get_device(id);
+    printf(
+      "PCI Device %d: type: 0x%x, stype: 0x%x, htype: 0x%x, ven: 0x%x, devid: 0x%x\n",
+      id,
+      device->header.class_code,
+      device->header.subclass_code,
+      device->header.header_type,
+      device->header.vendor_id,
+      device->header.device_id
+    );
+  }
   
   while(1) {
     shell_update(&shell);

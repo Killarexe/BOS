@@ -7,6 +7,7 @@
 #include "../drivers/keyboard.h"
 #include "../io.h"
 #include "../drivers/device.h"
+#include "../drivers/pci.h"
 
 uint8_t shell_clear_command(uint8_t argc, char** argv) {
   clrscr();
@@ -32,6 +33,7 @@ uint8_t shell_reboot_command(uint8_t argc, char** argv) {
 }
 
 uint8_t shell_rm_command(uint8_t argc, char** argv) {
+  printf("Num of PCI Devices: %d\n", pci_get_device_count());
   return 0;
 }
 
