@@ -3,7 +3,7 @@
 
 #include "stdint.h"
 
-#define PCI_MAX_DEVICES 255
+#define PCI_MAX_DEVICES 32
 
 #define PCI_CONFIG_ADDRESS 0xCF8
 #define PCI_CONFIG_DATA 0xCFC
@@ -125,8 +125,8 @@ typedef struct PCIHeader {
 typedef struct PCIDevice {
   uint8_t bus;
   uint8_t slot;
-  uint8_t function;
-  PCIHeader header;
+  uint8_t functions_count;
+  PCIHeader headers[8];
 } PCIDevice;
 
 void pci_probe();

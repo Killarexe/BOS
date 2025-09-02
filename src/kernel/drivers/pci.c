@@ -3,6 +3,7 @@
 #include "stdint.h"
 #include "stdbool.h"
 #include "string.h"
+#include "stdio.h"
 
 PCIDevice pci_devices[PCI_MAX_DEVICES];
 uint8_t pci_devices_last_index;
@@ -63,43 +64,59 @@ PCIToCardBusHeader pci_get_pci_to_cardbus_header(uint8_t bus, uint8_t slot, uint
   return header;
 }
 
-bool pci_try_get_device(PCIDevice* device, uint8_t bus, uint8_t slot, uint8_t function) {
-  if (!pci_device_exists(bus, slot, function)) {
-    return false;
+void pci_get_header(PCIHeader* header, uint8_t bus, uint8_t slot, uint8_t function) {
+  header->device_id = pci_read_register_word(bus, slot, function, PCI_REGISTER_DEVICE_ID);
+  header->command = pci_read_register_word(bus, slot, function, PCI_REGISTER_COMMAND);
+  header->status = pci_read_register_word(bus, slot, function, PCI_REGISTER_STATUS);
+  header->vendor_id = pci_read_register_word(bus, slot, function, PCI_REGISTER_VENDOR_ID);
+  header->revision_id = pci_read_register_byte(bus, slot, function, PCI_REGISTER_REVISION_ID);
+  header->programming_interface = pci_read_register_byte(bus, slot, function, PCI_REGISTER_PROGRAMING_INTERFACE);
+  header->subclass_code = pci_read_register_byte(bus, slot, function, PCI_REGISTER_SUBCLASS_CODE);
+  header->class_code = pci_read_register_byte(bus, slot, function, PCI_REGISTER_CLASS_CODE);
+  header->cache_line_size = pci_read_register_byte(bus, slot, function, PCI_REGISTER_CACHE_LINE_SIZE);
+  header->latency_timer = pci_read_register_byte(bus, slot, function, PCI_REGISTER_LATENCY_TIMER);
+  header->header_type = pci_read_register_byte(bus, slot, function, PCI_REGISTER_HEADER_TYPE) & 0x7F;
+  header->built_in_self_test = pci_read_register_byte(bus, slot, function, PCI_REGISTER_BUILT_IN_SELF_TEST);
+
+  if (header->class_code == 0x01) {
+    printf("YAS!");
   }
-  
-  device->bus = bus;
-  device->slot = slot;
-  device->function = function;
 
-  device->header.device_id = pci_read_register_word(bus, slot, function, PCI_REGISTER_DEVICE_ID);
-  device->header.command = pci_read_register_word(bus, slot, function, PCI_REGISTER_COMMAND);
-  device->header.status = pci_read_register_word(bus, slot, function, PCI_REGISTER_STATUS);
-  device->header.vendor_id = pci_read_register_word(bus, slot, function, PCI_REGISTER_VENDOR_ID);
-  device->header.revision_id = pci_read_register_byte(bus, slot, function, PCI_REGISTER_REVISION_ID);
-  device->header.programming_interface = pci_read_register_byte(bus, slot, function, PCI_REGISTER_PROGRAMING_INTERFACE);
-  device->header.subclass_code = pci_read_register_byte(bus, slot, function, PCI_REGISTER_SUBCLASS_CODE);
-  device->header.class_code = pci_read_register_byte(bus, slot, function, PCI_REGISTER_CLASS_CODE);
-  device->header.cache_line_size = pci_read_register_byte(bus, slot, function, PCI_REGISTER_CACHE_LINE_SIZE);
-  device->header.latency_timer = pci_read_register_byte(bus, slot, function, PCI_REGISTER_LATENCY_TIMER);
-  device->header.header_type = pci_read_register_byte(bus, slot, function, PCI_REGISTER_HEADER_TYPE);
-  device->header.built_in_self_test = pci_read_register_byte(bus, slot, function, PCI_REGISTER_BUILT_IN_SELF_TEST);
-
-  switch (device->header.header_type) {
+  switch (header->header_type) {
     case PCI_HEADER_TYPE_GENERAL:
-      device->header.header_extension.general_header = pci_get_general_header(bus, slot, function);
+      header->header_extension.general_header = pci_get_general_header(bus, slot, function);
       break;
     case PCI_HEADER_TYPE_PCI_TO_PCI:
-      device->header.header_extension.pci_to_pci_header = pci_get_pci_to_pci_header(bus, slot, function);
+      header->header_extension.pci_to_pci_header = pci_get_pci_to_pci_header(bus, slot, function);
       break;
     case PCI_HEADER_TYPE_PCI_TO_CARDBUS:
-      device->header.header_extension.pci_to_cardbus_header = pci_get_pci_to_cardbus_header(bus, slot, function);
+      header->header_extension.pci_to_cardbus_header = pci_get_pci_to_cardbus_header(bus, slot, function);
       break;
     default:
       break;
   }
+}
 
-  return true;
+bool pci_try_get_device(PCIDevice* device, uint8_t bus, uint8_t slot) {
+  device->bus = bus;
+  device->slot = slot;
+  device->functions_count = 0;
+
+  if (pci_read_register_byte(bus, slot, 0, PCI_REGISTER_HEADER_TYPE) & 0x80) { 
+    for (uint8_t function = 0; function < 8; function++) {
+      if (pci_device_exists(bus, slot, function)) {
+        pci_get_header(&device->headers[function], bus, slot, function);
+        device->functions_count++;
+      }
+    }
+  } else {
+    if (pci_device_exists(bus, slot, 0)) {
+      pci_get_header(&device->headers[0], bus, slot, 0);
+      device->functions_count++;
+    }
+  }
+
+  return device->functions_count > 0;
 }
 
 bool pci_add_device(PCIDevice* device) {
@@ -117,15 +134,13 @@ void pci_probe() {
   memset(pci_devices, 0, PCI_MAX_DEVICES * sizeof(PCIDevice));
 
   PCIDevice device;
-  for (uint16_t bus = 0; bus < 256; bus++) {
-    for (uint16_t slot = 0; slot < 256; slot++) {
-      for (uint16_t function = 0; function < 256; function++) {
-        if (!pci_try_get_device(&device, bus, slot, function)) {
-          continue;
-        }
-        if (!pci_add_device(&device)) {
-          return;
-        }
+  for (uint16_t bus = 0; bus < 0xFF; bus++) {
+    for (uint16_t slot = 0; slot < 0x20; slot++) {
+      if (!pci_try_get_device(&device, bus, slot)) {
+        continue;
+      }
+      if (!pci_add_device(&device)) {
+        return;
       }
     }
   }

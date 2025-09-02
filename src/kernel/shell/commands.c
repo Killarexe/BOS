@@ -1,5 +1,6 @@
 #include "commands.h"
 #include "stdint.h"
+#include "stdlib.h"
 #include "../stdio.h"
 #include "../drivers/vga.h"
 #include "../panic.h"
@@ -33,7 +34,6 @@ uint8_t shell_reboot_command(uint8_t argc, char** argv) {
 }
 
 uint8_t shell_rm_command(uint8_t argc, char** argv) {
-  printf("Num of PCI Devices: %d\n", pci_get_device_count());
   return 0;
 }
 
@@ -98,6 +98,40 @@ uint8_t shell_lsdevs_command(uint8_t argc, char** argv) {
 
   return 0;
 } 
+
+uint8_t shell_pciinfo_command(uint8_t argc, char** argv) {
+  if (argc == 1) {
+    for (uint8_t id = 0; id < pci_get_device_count(); id++) {
+      PCIDevice* device = pci_get_device(id);
+      printf("- Device %u[ bus: 0x%x, slot: 0x%x, headers_count: %u]\n", id, device->bus, device->slot, device->functions_count);
+    }
+  } else if (argc == 2) {
+    uint8_t id = (uint8_t)atoi(argv[1]);
+    
+    if (id >= pci_get_device_count()) {
+      printf("No PCI device with id %u.\n", id);
+      return 0;
+    }
+
+    PCIDevice* device = pci_get_device(id);
+    printf("- Device %u: [ bus: 0x%x, slot: 0x%x, headers_count: %u]:\n", id, device->bus, device->slot, device->functions_count);
+    
+    for (uint8_t function = 0; function < device->functions_count; function++) {
+      printf(
+        "\t- Header %u: [type: 0x%x, class: 0x%x, subclass: 0x%x, vendor: 0x%x, device: 0x%x]\n",
+        function,
+        device->headers[function].header_type,
+        device->headers[function].class_code,
+        device->headers[function].subclass_code,
+        device->headers[function].vendor_id,
+        device->headers[function].device_id
+      );
+    }
+  } else if (argc == 3) {
+    return 0;
+  }
+  return 0;
+}
 
 uint8_t shell_ping_command(uint8_t argc, char** argv) {
   printf("pong!\n");
