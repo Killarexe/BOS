@@ -54,6 +54,7 @@ const char* LAYOUTS[2] = {
 Keyboard keyboard;
 
 void keyboard_update_leds() { // FIXME: bugs out
+  return;
   uint8_t led_status = 0;
   
   if (keyboard.status & KEYBOARD_STATUS_SCROLL_LOCK) {
@@ -77,7 +78,7 @@ void keyboard_init() {
   keyboard.current_layout = QWERTY_LAYOUT;
   keyboard.input_buffer_index = 0xFF;
 
-  //keyboard_update_leds();
+  keyboard_update_leds();
 
   IRQ_register_handler(0x01, keyboard_interrupt_handler);
 }

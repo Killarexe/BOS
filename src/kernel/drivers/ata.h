@@ -7,7 +7,7 @@
 #define ATA_PRIMARY_BASE_REGISTER_PORT 0x1F0
 #define ATA_PRIMARY_BASE_CONTROL_PORT 0x3F6
 
-#define ATA_SECONDARY_BASE_RESGISTER_PORT 0x170
+#define ATA_SECONDARY_BASE_REGISTER_PORT 0x170
 #define ATA_SECONDARY_BASE_CONTROL_PORT 0x376
 
 #define ATA_REGISTER_DATA               0x00
@@ -32,6 +32,8 @@
 #define ATA_DRIVE_SLAVE 0xB0
 
 #define ATA_SECTOR_SIZE 512
+
+#define ATA_MAX_DRIVES_COUNT 16
 
 typedef enum ATAStatus {
   ATA_STATUS_NO_DRIVE = 0x00,
@@ -64,6 +66,12 @@ typedef struct ATADrive {
   uint32_t sector_count;
   char model_name[41];
 } ATADrive;
+
+uint8_t ata_get_drive_count();
+
+bool ata_add_drive(ATADrive* drive);
+
+ATADrive* ata_get_drive(uint8_t id);
 
 bool ata_probe();
 

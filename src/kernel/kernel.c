@@ -37,9 +37,8 @@ void __attribute__((section(".entry"))) start(uint16_t boot_drive) {
   IRQ_init();
   printf("\x1b\x02[OK]\n\x1b");
 
-  printf("Starting Device Manager... ");
-  device_manager_init();
-  ata_probe();
+  printf("Starting PCI Manager...");
+  pci_probe();
   printf("\x1b\x02[OK]\n\x1b");
 
   printf("Setup Keyboard... ");
@@ -51,8 +50,9 @@ void __attribute__((section(".entry"))) start(uint16_t boot_drive) {
   Shell shell;
   shell_init(&shell);
 
-  printf("Starting PCI Manager...");
-  pci_probe();
+  printf("Starting Device Manager... ");
+  device_manager_init();
+  ata_probe();
   printf("\x1b\x02[OK]\n\x1b");
 
   while(1) {

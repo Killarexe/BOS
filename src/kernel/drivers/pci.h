@@ -21,18 +21,21 @@
 #define PCI_REGISTER_HEADER_TYPE                0x0E
 #define PCI_REGISTER_BUILT_IN_SELF_TEST         0x0F
 
-#define PCI_REGISTER_BAR0                       0x10
-#define PCI_REGISTER_BAR1                       0x14
-#define PCI_REGISTER_BAR2                       0x18
-#define PCI_REGISTER_BAR3                       0x1C
-#define PCI_REGISTER_BAR4                       0x20
-#define PCI_REGISTER_BAR5                       0x24
+#define PCI_REGISTER_BASE_ADDRESS0              0x10
+#define PCI_REGISTER_BASE_ADDRESS1              0x14
+#define PCI_REGISTER_BASE_ADDRESS2              0x18
+#define PCI_REGISTER_BASE_ADDRESS3              0x1C
+#define PCI_REGISTER_BASE_ADDRESS4              0x20
+#define PCI_REGISTER_BASE_ADDRESS5              0x24
 #define PCI_REGISTER_CARDBUS_CIS_POINTER        0x28
 #define PCI_REGISTER_SUBSYSTEM_VENDOR_ID        0x2C
 #define PCI_REGISTER_SUBSYSTEM_ID               0x2E
-#define PCI_REGISTER_EXPANSION_ROM_BASE_ADDRESS 0x2E
+#define PCI_REGISTER_EXPANSION_ROM_BASE_ADDRESS 0x30
+#define PCI_REGISTER_CAPABILITES_POINTER        0x34
 #define PCI_REGISTER_INTERRUPT_LINE             0x3C
 #define PCI_REGISTER_INTERRUPT_PIN              0x3D
+#define PCI_REGISTER_MIN_GRANT                  0x3E
+#define PCI_REGISTER_MAX_LATENCY                0x3F
 
 typedef enum PCIStatus {
   PCI_STATUS_INTERRUPT = 0x0008,

@@ -7,7 +7,7 @@
 #define DEVICE_MANAGER_MAX_DEVICES 16
 
 typedef enum DeviceType {
-  DEVICE_TTYPE_UNKNOWN = 0,
+  DEVICE_TYPE_UNKNOWN = 0,
   DEVICE_TYPE_BYTE = 1,
   DEVICE_TYPE_BLOCK = 2
 } DeviceType;

@@ -51,6 +51,21 @@ bool pci_device_exists(uint8_t bus, uint8_t slot, uint8_t function) {
 
 PCIGeneralHeader pci_get_general_header(uint8_t bus, uint8_t slot, uint8_t function) {
   PCIGeneralHeader header;
+  header.base_addresses[0] = pci_read_register_long(bus, slot, function, PCI_REGISTER_BASE_ADDRESS0);
+  header.base_addresses[1] = pci_read_register_long(bus, slot, function, PCI_REGISTER_BASE_ADDRESS1);
+  header.base_addresses[2] = pci_read_register_long(bus, slot, function, PCI_REGISTER_BASE_ADDRESS2);
+  header.base_addresses[3] = pci_read_register_long(bus, slot, function, PCI_REGISTER_BASE_ADDRESS3);
+  header.base_addresses[4] = pci_read_register_long(bus, slot, function, PCI_REGISTER_BASE_ADDRESS4);
+  header.base_addresses[5] = pci_read_register_long(bus, slot, function, PCI_REGISTER_BASE_ADDRESS5);
+  header.cardbus_cis_pointer = pci_read_register_long(bus, slot, function, PCI_REGISTER_CARDBUS_CIS_POINTER);
+  header.subsystem_vendor_id = pci_read_register_word(bus, slot, function, PCI_REGISTER_SUBSYSTEM_VENDOR_ID);
+  header.subsystem_id = pci_read_register_word(bus, slot, function, PCI_REGISTER_SUBSYSTEM_ID);
+  header.expansion_rom_base_address = pci_read_register_long(bus, slot, function, PCI_REGISTER_EXPANSION_ROM_BASE_ADDRESS);
+  header.capabilities_pointer = pci_read_register_byte(bus, slot, function, PCI_REGISTER_CAPABILITES_POINTER);
+  header.interrupt_line = pci_read_register_byte(bus, slot, function, PCI_REGISTER_INTERRUPT_LINE);
+  header.interrupt_pin = pci_read_register_byte(bus, slot, function, PCI_REGISTER_INTERRUPT_PIN);
+  header.min_grant = pci_read_register_byte(bus, slot, function, PCI_REGISTER_MIN_GRANT);
+  header.max_latency = pci_read_register_byte(bus, slot, function, PCI_REGISTER_MAX_LATENCY);
   return header;
 }
 
@@ -77,10 +92,6 @@ void pci_get_header(PCIHeader* header, uint8_t bus, uint8_t slot, uint8_t functi
   header->latency_timer = pci_read_register_byte(bus, slot, function, PCI_REGISTER_LATENCY_TIMER);
   header->header_type = pci_read_register_byte(bus, slot, function, PCI_REGISTER_HEADER_TYPE) & 0x7F;
   header->built_in_self_test = pci_read_register_byte(bus, slot, function, PCI_REGISTER_BUILT_IN_SELF_TEST);
-
-  if (header->class_code == 0x01) {
-    printf("YAS!");
-  }
 
   switch (header->header_type) {
     case PCI_HEADER_TYPE_GENERAL:
