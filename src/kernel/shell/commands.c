@@ -40,7 +40,7 @@ uint8_t shell_rm_command(uint8_t argc, char** argv) {
 uint8_t shell_stclr_command(uint8_t argc, char** argv) {
   uint8_t color = 0x0F;
   if (argc > 1) {
-    color = argv[1][0]; // TODO: add atoi funciton
+    color = (uint8_t)atoi(argv[1]);
   }
   vga_set_color(color);
   return 0;

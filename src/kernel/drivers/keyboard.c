@@ -1,6 +1,6 @@
 #include "keyboard.h"
-#include "io.h"
-#include "interrupts/irq.h"
+#include "../io.h"
+#include "../interrupts/irq.h"
 #include "string.h"
 
 const char QWERTY_LAYOUT[256] = {
@@ -54,7 +54,6 @@ const char* LAYOUTS[2] = {
 Keyboard keyboard;
 
 void keyboard_update_leds() { // FIXME: bugs out
-  return;
   uint8_t led_status = 0;
   
   if (keyboard.status & KEYBOARD_STATUS_SCROLL_LOCK) {
@@ -67,8 +66,10 @@ void keyboard_update_leds() { // FIXME: bugs out
     led_status |= 0x04;
   }
 
-  outb(KEYBOARD_PS2_CONTROLLER_PORT, 0xED);
+  outb(KEYBOARD_PS2_DATA_PORT, 0xED);
+  while (inb(KEYBOARD_PS2_DATA_PORT) != 0xFA);
   outb(KEYBOARD_PS2_DATA_PORT, led_status);
+  while (inb(KEYBOARD_PS2_DATA_PORT) != 0xFA);
 }
 
 void keyboard_init() {
@@ -159,21 +160,21 @@ void keyboard_process_scancode(uint8_t scancode) {
 
     case 0x3A:
       if (!is_release) {
-        keyboard.status |= KEYBOARD_STATUS_CAPS_LOCK;
+        keyboard.status ^= KEYBOARD_STATUS_CAPS_LOCK;
         keyboard_update_leds();
       }
       break;
 
     case 0x45:
       if (!is_release) {
-        keyboard.status |= KEYBOARD_STATUS_NUM_LOCK;
+        keyboard.status ^= KEYBOARD_STATUS_NUM_LOCK;
         keyboard_update_leds();
       }
       break;
 
     case 0x46:
       if (!is_release) {
-        keyboard.status |= KEYBOARD_STATUS_SCROLL_LOCK;
+        keyboard.status ^= KEYBOARD_STATUS_SCROLL_LOCK;
         keyboard_update_leds();
       }
       break;

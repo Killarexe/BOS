@@ -33,10 +33,6 @@ void __attribute__((section(".entry"))) start(uint16_t boot_drive) {
   ISR_init();
   printf("\x1b\x02[OK]\n\x1b");
 
-  printf("Setup Interrupts (IRQ)... ");
-  IRQ_init();
-  printf("\x1b\x02[OK]\n\x1b");
-
   printf("Starting PCI Manager...");
   pci_probe();
   printf("\x1b\x02[OK]\n\x1b");
@@ -45,15 +41,19 @@ void __attribute__((section(".entry"))) start(uint16_t boot_drive) {
   keyboard_init();
   printf("\x1b\x02[OK]\n\x1b");
 
-  printf("Initializing Shell (BOSS)... ");
-
-  Shell shell;
-  shell_init(&shell);
-
   printf("Starting Device Manager... ");
   device_manager_init();
   ata_probe();
   printf("\x1b\x02[OK]\n\x1b");
+
+  printf("Setup Interrupts (IRQ)... ");
+  IRQ_init();
+  printf("\x1b\x02[OK]\n\x1b");
+
+  printf("Initializing Shell (BOSS)... ");
+
+  Shell shell;
+  shell_init(&shell);
 
   while(1) {
     shell_update(&shell);

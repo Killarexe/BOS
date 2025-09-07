@@ -39,6 +39,7 @@ void IRQ_init() {
 
   IRQ_register_handler(0, timer_interrupt_handler);
   IRQ_register_handler(7, timer_interrupt_handler);
+  IRQ_register_handler(5, timer_interrupt_handler);
 
   enable_interrupts(true);
 }

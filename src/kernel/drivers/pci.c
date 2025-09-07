@@ -3,7 +3,6 @@
 #include "stdint.h"
 #include "stdbool.h"
 #include "string.h"
-#include "stdio.h"
 
 PCIDevice pci_devices[PCI_MAX_DEVICES];
 uint8_t pci_devices_last_index;
@@ -41,7 +40,7 @@ void pci_write_register_word(uint8_t bus, uint8_t slot, uint8_t function, uint8_
 
   uint32_t value_long = inl(PCI_CONFIG_DATA);
   uint32_t shift = (reg & 2) * 8;
-  value_long = (value_long & ~(0xFFFF << shift) | ((uint32_t)value << shift));
+  value_long = ((value_long & ~(0xFFFF << shift)) | ((uint32_t)value << shift));
   outl(PCI_CONFIG_DATA, value_long);
 }
 
@@ -113,6 +112,10 @@ bool pci_try_get_device(PCIDevice* device, uint8_t bus, uint8_t slot) {
   device->slot = slot;
   device->functions_count = 0;
 
+  if (!pci_device_exists(bus, slot, 0)) {
+    return false;
+  }
+
   if (pci_read_register_byte(bus, slot, 0, PCI_REGISTER_HEADER_TYPE) & 0x80) { 
     for (uint8_t function = 0; function < 8; function++) {
       if (pci_device_exists(bus, slot, function)) {
@@ -145,7 +148,7 @@ void pci_probe() {
   memset(pci_devices, 0, PCI_MAX_DEVICES * sizeof(PCIDevice));
 
   PCIDevice device;
-  for (uint16_t bus = 0; bus < 0xFF; bus++) {
+  for (uint16_t bus = 0; bus < 0x100; bus++) {
     for (uint16_t slot = 0; slot < 0x20; slot++) {
       if (!pci_try_get_device(&device, bus, slot)) {
         continue;
@@ -158,7 +161,7 @@ void pci_probe() {
 }
 
 PCIDevice* pci_get_device(uint8_t id) {
-  if (id >= PCI_MAX_DEVICES) {
+  if (id >= pci_devices_last_index) {
     return nullptr;
   }
 

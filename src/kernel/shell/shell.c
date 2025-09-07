@@ -73,6 +73,19 @@ uint8_t shell_parse_line(Shell* shell) {
       *line = '\0';
       line++;
     }
+    if (*line == '"') {
+      line++;
+      while (*line != '"') {
+        if (!*line) {
+          return index;
+        }
+        shell->commands[index] = line;
+        index++;
+        line++;
+      }
+      *line = '\0';
+      line++;
+    }
     shell->commands[index] = line;
     index++;
     while (!isspace(*line) && *line) {
