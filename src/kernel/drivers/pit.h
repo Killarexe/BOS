@@ -1,0 +1,48 @@
+#ifndef PIT_H
+#define PIT_H
+
+#include "stdint.h"
+
+#define PIT_CHANNEL_0 0x40
+#define PIT_CHANNEL_1 0x41
+#define PIT_CHANNEL_2 0x42
+#define PIT_COMMAND   0x43
+
+#define PIT_FREQUENCY 1193182
+
+typedef enum PITCommands {
+  PIT_COMMAND_BINARY_MODE = 0x00,
+  PIT_COMMAND_BCD_MODE = 0x01,
+
+  PIT_COMMAND_OPERATING_INTERRUPT = 0x00,
+  PIT_COMMAND_OPERATING_RETRIGGERABLE = 0x02,
+  PIT_COMMAND_OPERATING_GENERATOR = 0x04,
+  PIT_COMMAND_OPERATING_SQUARE = 0x06,
+  PIT_COMMAND_OPERATING_SOFTWARE_TRIGGERED = 0x08,
+  PIT_COMMAND_OPERATING_HARDWARE_TRIGGERED = 0x0A,
+
+  PIT_COMMAND_ACCESS_LATCH = 0x00,
+  PIT_COMMAND_ACCESS_LOW_BYTE = 0x10,
+  PIT_COMMAND_ACCESS_HIGH_BYTE = 0x20,
+  PIT_COMMAND_ACCESS_BYTE = 0x30,
+
+  PIT_COMMAND_SELECT_CHANNEL_0 = 0x00,
+  PIT_COMMAND_SELECT_CHANNEL_1 = 0x40,
+  PIT_COMMAND_SELECT_CHANNEL_2 = 0x80,
+
+  PIT_COMMAND_READBACK = 0xC0,
+} PITCommands;
+
+void pit_init();
+
+void pit_tick();
+
+uint64_t pit_get_ticks();
+
+void pit_sleep(uint32_t milliseconds);
+
+void pit_play_square(uint32_t frequency);
+
+void pit_stop_square();
+
+#endif

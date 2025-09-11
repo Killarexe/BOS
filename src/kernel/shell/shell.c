@@ -1,9 +1,10 @@
 #include "shell.h"
 
 #include "../drivers/keyboard.h"
-#include "stdio.h"
-#include "string.h"
+#include "../stdio.h"
+#include "../string.h"
 #include "../drivers/vga.h"
+#include "../drivers/pit.h"
 #include "ctype.h"
 #include "commands.h"
 
@@ -24,6 +25,10 @@ void shell_init(Shell* shell) {
   printf("        B\x1b\x07\x61sic \x1b\x0FO\x1b\x07perating \x1b\x0FS\x1b\x07ystem\n\x1b\x0F       Version 1.0.0 by Killar.\n\n");
   
   printf("BOSS (B\x1b\x07\x61sic \x1b\x0FO\x1b\x07perating \x1b\x0FS\x1b\x07ystem \x1b\x0FS\x1b\x07hell\x1b\x0F) version 1.0.0 by Killar.\n");
+
+  pit_play_square(440);
+  pit_sleep(100);
+  pit_stop_square();
 
   cursor_enable(14, 15);
   cursor_set_position(vga_get_print_position());

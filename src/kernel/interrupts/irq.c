@@ -2,8 +2,9 @@
 #include "isr.h"
 #include "../drivers/pic.h"
 #include "../drivers/vga.h"
+#include "../drivers/pit.h"
 #include "stdio.h"
-#include "string.h"
+#include "../string.h"
 
 IRQHandler IRQHandlers[16];
 
@@ -26,8 +27,12 @@ void IRQ_handler(Registers* registers) {
   PIC_send_EOI(irq);
 }
 
-void timer_interrupt_handler(Registers* _registers) {
+void empty_interrupt_handler(Registers* _registers) {
   return;
+}
+
+void timer_interrupt_handler(Registers* _registers) {
+  pit_tick();
 }
 
 void IRQ_init() {
@@ -38,8 +43,9 @@ void IRQ_init() {
   }
 
   IRQ_register_handler(0, timer_interrupt_handler);
-  IRQ_register_handler(7, timer_interrupt_handler);
-  IRQ_register_handler(5, timer_interrupt_handler);
+  IRQ_register_handler(7, empty_interrupt_handler);
+
+  pit_init();
 
   enable_interrupts(true);
 }

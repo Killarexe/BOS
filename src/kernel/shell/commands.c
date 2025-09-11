@@ -9,6 +9,7 @@
 #include "../io.h"
 #include "../drivers/device.h"
 #include "../drivers/pci.h"
+#include "../drivers/pit.h"
 
 uint8_t shell_clear_command(uint8_t argc, char** argv) {
   clrscr();
@@ -134,7 +135,14 @@ uint8_t shell_pciinfo_command(uint8_t argc, char** argv) {
 }
 
 uint8_t shell_ping_command(uint8_t argc, char** argv) {
+  pit_play_square(494);
+  pit_sleep(50);
+  pit_stop_square();
+  pit_sleep(1000);
   printf("pong!\n");
+  pit_play_square(245);
+  pit_sleep(50);
+  pit_stop_square();
   return 0;
 }
 

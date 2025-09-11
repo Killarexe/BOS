@@ -6,15 +6,18 @@
 #include "interrupts/isr.h"
 #include "interrupts/irq.h"
 #include "drivers/keyboard.h"
+#include "memory.h"
 #include "shell/shell.h"
 #include "string.h"
 #include "stdio.h"
 #include "drivers/vga.h"
 
+#define HEAP_SIZE 1048576 // 1MiB
+
 extern uint8_t __bss_start;
 extern uint8_t __end;
 
-void __attribute__((section(".entry"))) start(uint16_t boot_drive) {
+void __attribute__((section(".entry"))) start() {
   memset(&__bss_start, 0, (&__end) - (&__bss_start));
 
   clrscr();
@@ -48,6 +51,10 @@ void __attribute__((section(".entry"))) start(uint16_t boot_drive) {
 
   printf("Setup Interrupts (IRQ)... ");
   IRQ_init();
+  printf("\x1b\x02[OK]\n\x1b");
+
+  printf("Allocating Heap with size %u KiB...", HEAP_SIZE / 1024);
+  memory_init(&__end, HEAP_SIZE);
   printf("\x1b\x02[OK]\n\x1b");
 
   printf("Initializing Shell (BOSS)... ");
