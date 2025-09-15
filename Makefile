@@ -55,4 +55,4 @@ clean:
 
 run: $(BUILD_DIR)/$(NAME).img
 	@echo "Executing..."
-	$(VM_EXEC) -audiodev sdl,id=pcspk -machine pcspk-audiodev=pcspk -hdd $<
+	$(VM_EXEC) -audiodev sdl,id=pcspk -machine pcspk-audiodev=pcspk -drive id=disk,file=$<,if=none -device ahci,id=ahci -device ide-hd,drive=disk,bus=ahci.0

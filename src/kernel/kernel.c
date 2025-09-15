@@ -1,4 +1,5 @@
 #include "drivers/ata.h"
+#include "drivers/ahci.h"
 #include "drivers/device.h"
 #include "drivers/pci.h"
 #include "gdt.h"
@@ -47,6 +48,7 @@ void __attribute__((section(".entry"))) start() {
   printf("Starting Device Manager... ");
   device_manager_init();
   ata_probe();
+  ahci_probe();
   printf("\x1b\x02[OK]\n\x1b");
 
   printf("Setup Interrupts (IRQ)... ");

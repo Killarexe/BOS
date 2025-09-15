@@ -67,6 +67,9 @@ void shell_read_line(Shell* shell) {
       }
     }
   }
+
+  memcpy(shell->commands_history[shell->last_history_index], shell->input, SHELL_MAX_INPUT_SIZE);
+  shell->last_history_index = (shell->last_history_index + 1) % SHELL_MAX_HISTORY_SIZE;
 }
 
 uint8_t shell_parse_line(Shell* shell) {
