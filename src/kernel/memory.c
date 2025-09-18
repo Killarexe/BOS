@@ -109,6 +109,6 @@ uint32_t memory_get_alignment_offset(void *pointer, uint32_t alignment) {
   return (alignment - (address % alignment)) % alignment;
 }
 
-bool memory_is_aligned(void *pointer, unsigned int alignment) {
+bool memory_is_aligned(void *pointer, uint32_t alignment) {
   return ((uint32_t)pointer % alignment) == 0;
 }
