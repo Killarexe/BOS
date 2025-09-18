@@ -45,12 +45,6 @@ void __attribute__((section(".entry"))) start() {
   keyboard_init();
   printf("\x1b\x02[OK]\n\x1b");
 
-  printf("Starting Device Manager... ");
-  device_manager_init();
-  ata_probe();
-  ahci_probe();
-  printf("\x1b\x02[OK]\n\x1b");
-
   printf("Setup Interrupts (IRQ)... ");
   IRQ_init();
   printf("\x1b\x02[OK]\n\x1b");
@@ -59,10 +53,16 @@ void __attribute__((section(".entry"))) start() {
   memory_init(&__end, HEAP_SIZE);
   printf("\x1b\x02[OK]\n\x1b");
 
+  printf("Starting Device Manager... ");
+  device_manager_init();
+  ata_probe();
+  printf("\x1b\x02[OK]\n\x1b");
+
   printf("Initializing Shell (BOSS)... ");
 
   Shell shell;
   shell_init(&shell);
+  ahci_probe();
 
   while(1) {
     shell_update(&shell);

@@ -100,6 +100,7 @@ typedef struct AHCIPort {
   uint32_t interrupt_enable;
 
   uint32_t command_status;
+  uint32_t reserved1;
   uint32_t task_file_data;
   uint32_t signature;
 
@@ -112,7 +113,7 @@ typedef struct AHCIPort {
   uint32_t sata_notification;
 
   uint32_t fis_switch_control;
-  uint32_t reserved[11];
+  uint32_t reserved2[11];
   uint32_t vendor[4];
 } __attribute__((packed)) AHCIPort;
 

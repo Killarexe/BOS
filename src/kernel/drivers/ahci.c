@@ -19,14 +19,13 @@ void ahci_probe() {
       if (header.subclass_code != 0x06 && header.subclass_code != 0x4) {
         continue;
       }
-      if (header.header_type == PCI_HEADER_TYPE_GENERAL) {
-        continue;;
+      if (header.header_type != PCI_HEADER_TYPE_GENERAL) {
+        continue;
       }
 
       PCIGeneralHeader info = header.header_extension.general_header;
-      for (uint8_t i = 0; i < 6; i++) {
-        ahci_init(info.base_addresses[5] & 0xFFFFFFF0);
-      }
+      printf("Init ACHI on device 0x%x:0x%x...\n", device->slot, function);
+      ahci_init(info.base_addresses[5] & 0xFFFFFFF0);
     }
   }
 }
@@ -34,6 +33,7 @@ void ahci_probe() {
 bool ahci_init(uint32_t pci_base_address) {
   ahci_controller.host_bus_adapter = (AHCIHostBusAdapter*)(pci_base_address);
 
+  printf("AHCI BIOS handoff...\n");
   uint32_t bios_handoff = ahci_controller.host_bus_adapter->bios_handoff_control;
   if (bios_handoff & 0x01) {
     ahci_controller.host_bus_adapter->bios_handoff_control |= 0x02;
@@ -43,6 +43,7 @@ bool ahci_init(uint32_t pci_base_address) {
     }
   }
 
+  printf("AHCI reset...\n");
   ahci_controller.host_bus_adapter->global_host_control |= AHCI_GLOBAL_HOST_CONTROL_RESET;
   while (ahci_controller.host_bus_adapter->global_host_control & AHCI_GLOBAL_HOST_CONTROL_RESET) {
     pit_sleep(1);
@@ -52,6 +53,7 @@ bool ahci_init(uint32_t pci_base_address) {
   ahci_controller.host_bus_adapter->global_host_control |= AHCI_GLOBAL_HOST_CONTROL_INTERRUPT_ENABLE;
   ahci_controller.port_count = (ahci_controller.host_bus_adapter->host_capability & 0x1F) + 1;
 
+  printf("AHCI probe ports... 0x%x\n", ahci_controller.host_bus_adapter->port_implemented);
   ahci_probe_ports(&ahci_controller);
 
   return true;
@@ -65,10 +67,16 @@ void ahci_probe_ports(AHCIController* controller) {
       controller->ports_implemented[i] = true;
 
       AHCIPort* port = &controller->host_bus_adapter->ports[i];
-      AHCIStatusRegister status = port->sata_status;
+      uint32_t status = port->sata_status;
 
+      printf("ACHI port found: %u...\n", i);
       if ((status & AHCI_STATUS_REGISTER_MASK) == AHCI_STATUS_REGISTER_PRESENT) {
-        ahci_port_init(controller, i);
+        printf("Init ACHI on port %u...\n", i);
+        if (ahci_port_init(controller, i)) {
+          printf("AHCI initialized on port %u\n", i);
+        } else {
+          printf("AHCI failed to initialize on port %u\n", i);
+        }
       }
     }
   }
@@ -81,6 +89,7 @@ bool ahci_port_init(AHCIController* controller, int port) {
 
   void* command_list_base = memory_allocate_aligned(1024, 1024);
   if (!command_list_base) {
+    printf("Failed to init AHCI on port %u: Can't allocate command_list_base\n", port);
     return false;
   }
   memset(command_list_base, 0, 1024);
@@ -88,6 +97,7 @@ bool ahci_port_init(AHCIController* controller, int port) {
   void* fis_base = memory_allocate_aligned(256, 256);
   if (!fis_base) {
     memory_free(command_list_base);
+    printf("Failed to init AHCI on port %u: Can't allocate fis_base\n", port);
     return false;
   }
 
@@ -106,6 +116,7 @@ bool ahci_port_init(AHCIController* controller, int port) {
     void* command_table = memory_allocate_aligned(command_size, 128);
 
     if (!command_table) {
+      printf("Failed to init AHCI on port %u: Can't allocate command_table\n", port);
       return false;
     }
     memset(command_table, 0, command_size);
@@ -228,7 +239,7 @@ bool ahci_write_sectors(int port, uint64_t address, uint32_t count, void* buffer
     return false;
   }
 
-  AHCICommandHeader* command_header = (AHCICommandTable*)(ahci_port->command_list_base_address);
+  AHCICommandHeader* command_header = (AHCICommandHeader*)(ahci_port->command_list_base_address);
   command_header += slot;
 
   command_header->command_fis_length = sizeof(AHCIRegisterH2D) / sizeof(uint32_t);

@@ -62,7 +62,7 @@ uint8_t vga_color(VGAColor foreground, VGAColor background) {
 }
 
 uint16_t vga_data(unsigned char chr, uint8_t color) {
-  return (uint16_t)chr | (uint16_t) color << 8;
+  return (uint16_t)chr | ((uint16_t)color) << 8;
 }
 
 uint16_t vga_index(uint8_t x, uint8_t y) {

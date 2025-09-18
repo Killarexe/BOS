@@ -6,7 +6,7 @@ GDT_load:
   // make new call frame
   push %ebp
   mov %esp, %ebp
-  
+
   // load gdt
   mov 8(%ebp), %eax
   lgdt (%eax)
