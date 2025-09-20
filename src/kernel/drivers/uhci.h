@@ -195,18 +195,12 @@ typedef struct UHCIController {
   uint8_t next_address;
 } UHCIController;
 
-void* uchi_alloc_aligned(uint32_t size, uint32_t align);
-UHCITransferDescriptor* uchi_create_transfer_desciptor(uint32_t token, void* buffer, uint32_t length);
-UHCIQueueHead* uchi_create_queue_head(void);
-bool uchi_wait_transfer_descriptor(UHCITransferDescriptor* transfer_descriptor, uint32_t timeout_ms);
-bool uchi_control_transfer(uint8_t device_address, USBSetup* setup, void* data, uint32_t length);
-bool uchi_get_device_descriptor(uint8_t device_address, USBDeviceDescriptor* descriptor);
-bool uchi_set_address(uint8_t old_address, uint8_t new_address);
-bool uchi_reset_port(uint8_t port);
-bool uchi_enumerate_device(uint8_t port);
-bool uchi_init_frame_list();
-bool uchi_init(uint16_t io_base);
-bool uchi_probe();
+bool uhci_get_device_descriptor(uint8_t device_address, USBDeviceDescriptor* descriptor);
+void uhci_reset_port(uint8_t port);
+bool uhci_enumerate_device(uint8_t port);
+bool uhci_init(uint16_t io_base);
+bool uhci_probe();
 uint8_t uhci_get_device_count();
+bool uhci_get_device_info(int deivce_index, USBDevice* info);
 
 #endif

@@ -97,17 +97,17 @@ bool ata_identify(ATADrive* drive) {
   ata_write_register_byte(drive, ATA_REGISTER_COMMAND, ATA_COMMAND_IDENTIFY);
 
   if (ata_read_register_byte(drive, ATA_REGISTER_STATUS) == ATA_STATUS_NO_DRIVE) {
-    printf("Failed to identify: No drive...\n");
+    //printf("Failed to identify: No drive...\n");
     return false;
   }
 
   if (!ata_wait_ready(drive, 10000)) {
-    printf("Failed to identify: No ready...\n");
+    //printf("Failed to identify: No ready...\n");
     return false;
   }
 
   if (!ata_wait_data_request(drive, 10000)) {
-    printf("Failed to identify: No drq...\n");
+    //printf("Failed to identify: No drq...\n");
     return false;
   }
 
@@ -144,9 +144,9 @@ uint8_t ata_get_drive_count() {
 }
 
 bool ata_add_drive(ATADrive* drive) {
-  printf("Try to add ATA drive: r: 0x%x, c:0x%x, s: %s   ", drive->base_register, drive->base_control, drive->is_slave ? "true" : "false");
+  //printf("Try to add ATA drive: r: 0x%x, c:0x%x, s: %s\n", drive->base_register, drive->base_control, drive->is_slave ? "true" : "false");
   if (drives_last_index >= ATA_MAX_DRIVES_COUNT) {
-    printf("No enough drives...\n");
+    //printf("No enough drives...\n");
     return false;
   }
   if (ata_identify(drive)) {
