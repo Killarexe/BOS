@@ -28,10 +28,11 @@ UHCITransferDescriptor* uhci_create_transfer_desciptor(uint32_t token, void* buf
 
   memset(descriptor, 0, sizeof(UHCITransferDescriptor));
 
-  descriptor->link_pointer = UHCI_TRANS_DESC_LINK_PTR_TERINATE;
-  descriptor->control_status = UHCI_TRANS_DESC_CTRL_STAT_ACTIVE;
+  descriptor->link_pointer = UHCI_TRANS_DESC_LINK_PTR_TERMINATE;
+  descriptor->control_status = UHCI_TRANS_DESC_CTRL_STAT_ACTIVE | (3 << 27);
   descriptor->usb_token = token;
   descriptor->data_buffer = (uint32_t)buffer;
+  descriptor->data = buffer;
   descriptor->length = length;
   descriptor->completed = false;
 
@@ -46,14 +47,15 @@ UHCIQueueHead* uhci_create_queue_head(void) {
 
   memset(queue_head, 0, sizeof(UHCIQueueHead));
 
-  queue_head->head_pointer = UHCI_TRANS_DESC_LINK_PTR_TERINATE;
-  queue_head->element_pointer = UHCI_TRANS_DESC_LINK_PTR_TERINATE;
+  queue_head->head_pointer = UHCI_TRANS_DESC_LINK_PTR_TERMINATE;
+  queue_head->element_pointer = UHCI_TRANS_DESC_LINK_PTR_TERMINATE;
 
   return queue_head;
 }
 
 bool uhci_wait_transfer_descriptor(UHCITransferDescriptor* transfer_descriptor, uint32_t timeout_ms) {
   uint32_t timeout = timeout_ms;
+
   while (timeout-- && (transfer_descriptor->control_status & UHCI_TRANS_DESC_CTRL_STAT_ACTIVE)) {
     pit_sleep(1);
   }
@@ -116,7 +118,7 @@ bool uhci_control_transfer(uint8_t device_address, USBSetup* setup, void* data, 
     success = false;
   }
 
-  controller.control_queue_head->element_pointer = UHCI_TRANS_DESC_LINK_PTR_TERINATE;
+  controller.control_queue_head->element_pointer = UHCI_TRANS_DESC_LINK_PTR_TERMINATE;
   free(setup_descriptor);
   if (data_descriptor) {
     free(data_descriptor);
@@ -140,7 +142,7 @@ bool uhci_get_device_descriptor(uint8_t device_address, USBDeviceDescriptor* des
 
 bool uhci_set_address(uint8_t old_address, uint8_t new_address) {
   USBSetup setup = {
-    .request_type = 0x80,
+    .request_type = 0x00,
     .request = USB_REQUEST_TYPE_SET_ADDRESS,
     .value = new_address,
     .index = 0,
@@ -164,17 +166,19 @@ void uhci_reset_port(uint8_t port) {
 }
 
 bool uhci_enumerate_device(uint8_t port) {
+  printf("Enumerating USB port %u...\n", port);
   uint16_t port_register = (port == 0) ? UHCI_REGISTER_PORT_STATUS_CONTROL_1 : UHCI_REGISTER_PORT_STATUS_CONTROL_2;
   uint16_t status = inw(controller.io_base + port_register);
 
   if (!(status & UHCI_STAT_CTRL_REG_CURRENT_CONNECT_STATUS)) {
+    printf("Error: UHCI Status control not connected...\n");
     return false;
   }
 
   uhci_reset_port(port);
 
   status = inw(controller.io_base + port_register);
-  bool low_speed = (status & UHCI_STAT_CTRL_REG_LOW_SPEED_DEVICE_ATTACHED) ? true : false;
+  bool low_speed = (status & UHCI_STAT_CTRL_REG_LOW_SPEED_DEVICE_ATTACHED) != 0;
 
   int device_index = -1;
   for (int i = 0; i < MAX_USB_DEVICES; i++) {
@@ -185,6 +189,7 @@ bool uhci_enumerate_device(uint8_t port) {
   }
 
   if (device_index == -1) {
+    printf("Error: Can't support over %u USB devices...\n", MAX_USB_DEVICES);
     return false;
   }
 
@@ -194,11 +199,13 @@ bool uhci_enumerate_device(uint8_t port) {
   device->address = 0;
 
   if (!uhci_get_device_descriptor(0, &device->descriptor)) {
+    printf("Error: Failed to get USB descriptor...\n");
     return false;
   }
 
   uint8_t new_address = controller.next_address++;
   if (!uhci_set_address(0, new_address)) {
+    printf("Error: Failed to set USB address...\n");
     return false;
   }
 
@@ -229,7 +236,7 @@ bool uhci_init_frame_list() {
   }
 
   controller.control_queue_head->head_pointer = (uint32_t)controller.bulk_queue_head | UHCI_TRANS_DESC_LINK_PTR_QUEUE_HEAD;
-  controller.bulk_queue_head->head_pointer = (uint32_t)controller.control_queue_head | UHCI_TRANS_DESC_LINK_PTR_QUEUE_HEAD;
+  controller.bulk_queue_head->head_pointer = UHCI_TRANS_DESC_LINK_PTR_TERMINATE;
 
   for (uint16_t i = 0; i < FRAME_LIST_SIZE; i++) {
     controller.frame_list[i] = (uint32_t)controller.control_queue_head | UHCI_TRANS_DESC_LINK_PTR_QUEUE_HEAD;
@@ -243,6 +250,7 @@ void uhci_interrupt_handler(Registers* _registers) {
 }
 
 bool uhci_init(uint16_t io_base) {
+  printf("Found USB Device!\n");
   controller.io_base = io_base;
   controller.next_address = 1;
 
@@ -254,11 +262,12 @@ bool uhci_init(uint16_t io_base) {
   outw(io_base + UHCI_REGISTER_USB_COMMAND, USB_COMMAND_HOST_CONTROLLER_RESET);
   pit_sleep(10);
 
-  while (!inw(io_base + UHCI_REGISTER_USB_COMMAND) & USB_COMMAND_HOST_CONTROLLER_RESET) {
+  while (inw(io_base + UHCI_REGISTER_USB_COMMAND) & USB_COMMAND_HOST_CONTROLLER_RESET) {
     pit_sleep(1);
   }
 
   if (!uhci_init_frame_list()) {
+    printf("Error: Failed to init frame list...\n");
     return false;
   }
   IRQ_register_handler(11, uhci_interrupt_handler);
@@ -271,7 +280,6 @@ bool uhci_init(uint16_t io_base) {
 
   uhci_enumerate_device(0);
   uhci_enumerate_device(1);
-
 
   return true;
 }
@@ -300,6 +308,7 @@ bool uhci_probe() {
         continue;
       }
       if (header.programming_interface == 0x80) {
+        printf("Wrong Interface\n");
         continue;
       }
       if (header.header_type != PCI_HEADER_TYPE_GENERAL) {
@@ -309,7 +318,10 @@ bool uhci_probe() {
       PCIGeneralHeader info = header.header_extension.general_header;
 
       for (int i = 0; i < 6; i++) {
-        uint16_t port = pci_get_io_port(info.base_addresses[i]);
+        uint16_t port = info.base_addresses[i] & 0xFFFF;
+        if (port) {
+          printf("Try port 0x%x on bar %u...\n", port, i);
+        }
         uint8_t old_value = inb(port + UHCI_REGISTER_START_OF_FRAME_MOD);
         outb(port + UHCI_REGISTER_START_OF_FRAME_MOD, 0x40);
         uint8_t new_value = inb(port + UHCI_REGISTER_START_OF_FRAME_MOD);
@@ -322,6 +334,7 @@ bool uhci_probe() {
     }
   }
 
+  printf("No USB device found...\n");
   return false;
 }
 

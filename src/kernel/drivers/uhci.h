@@ -54,7 +54,7 @@ typedef enum UHCIStatCtrlReg {
 } UHCIStatCtrlReg;
 
 typedef enum UHCITransDescLinkPtr {
-  UHCI_TRANS_DESC_LINK_PTR_TERINATE = 0x01,
+  UHCI_TRANS_DESC_LINK_PTR_TERMINATE = 0x01,
   UHCI_TRANS_DESC_LINK_PTR_QUEUE_HEAD = 0x02,
   UHCI_TRANS_DESC_LINK_PTR_DEPTH = 0x04,
 } UHCITransDescLinkPointer;
@@ -172,7 +172,7 @@ typedef struct USBEndpointDescriptor {
   uint8_t type;
   uint8_t endpoint_address;
   uint8_t attributes;
-  uint8_t max_packet_size;
+  uint16_t max_packet_size;
   uint8_t interval;
 } __attribute__((packed)) USBEndpointDescriptor;
 

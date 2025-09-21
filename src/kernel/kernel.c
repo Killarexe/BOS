@@ -58,13 +58,13 @@ void __attribute__((section(".entry"))) start() {
   device_manager_init();
   ata_probe();
   ahci_probe();
-  uhci_probe();
   printf("\x1b\x02[OK]\n\x1b");
 
   printf("Initializing Shell (BOSS)... ");
 
   Shell shell;
   shell_init(&shell);
+  uhci_probe();
 
   while(1) {
     shell_update(&shell);
