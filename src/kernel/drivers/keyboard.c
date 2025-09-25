@@ -97,6 +97,15 @@ char scancode_to_ascii(uint8_t scancode) {
   return keyboard.current_layout[scancode];
 }
 
+void keyboard_append_input(KeyEvent event) {
+  keyboard.input_buffer[keyboard.input_buffer_index].is_release = event.is_release;
+  keyboard.input_buffer[keyboard.input_buffer_index].code = event.code;
+  keyboard.input_buffer[keyboard.input_buffer_index].chr = event.chr;
+  keyboard.input_buffer[keyboard.input_buffer_index].is_extended = event.is_extended;
+  keyboard.input_buffer_index++;
+  keyboard.input_buffer_index %= KEYBOARD_INPUT_BUFFER_SIZE;
+}
+
 void keyboard_process_extended_scancode(uint8_t scancode, bool is_release) {
   switch (scancode) {
     case 0x1D:
@@ -114,10 +123,22 @@ void keyboard_process_extended_scancode(uint8_t scancode, bool is_release) {
         keyboard.status &= ~KEYBOARD_STATUS_ALT;
       }
       break;
+    default:
+      keyboard_append_input((KeyEvent){
+        .code = scancode,
+        .is_release = is_release,
+        .chr = '\0',
+        .is_extended = true
+      });
+      break;
   }
 }
 
 void keyboard_process_scancode(uint8_t scancode) {
+  if (scancode == 0xE1) {
+    return;
+  }
+
   if (scancode == 0xE0) {
     keyboard.status |= KEYBOARD_STATUS_EXTENDED_SCANCODE;
     return;
@@ -181,12 +202,12 @@ void keyboard_process_scancode(uint8_t scancode) {
 
     default:
       char chr = scancode_to_ascii(scancode);
-      keyboard.input_buffer[keyboard.input_buffer_index].is_release = is_release;
-      keyboard.input_buffer[keyboard.input_buffer_index].code = scancode;
-      keyboard.input_buffer[keyboard.input_buffer_index].chr = chr;
-      uint8_t prev = keyboard.input_buffer_index;
-      keyboard.input_buffer_index++;
-      keyboard.input_buffer_index %= KEYBOARD_INPUT_BUFFER_SIZE;
+      keyboard_append_input((KeyEvent){
+        .is_release = is_release,
+        .code = scancode,
+        .chr = chr,
+        .is_extended = false
+      });
       break;
   }
 }

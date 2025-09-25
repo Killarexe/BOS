@@ -34,25 +34,48 @@ void shell_init(Shell* shell) {
   cursor_set_position(vga_get_print_position());
 }
 
+void shell_process_backspace(Shell* shell) {
+  if (shell->input_index != 0) {
+    memcpy(shell->input + shell->input_index, shell->input + shell->input_index + 1, shell->input_size - shell->input_index);
+    shell->input[shell->input_size] = '\0';
+    shell->input_size--;
+
+    uint16_t new_cursor_pos = cursor_get_position() - 1;
+    cursor_set_position(new_cursor_pos);
+    vga_set_print_position(new_cursor_pos);
+
+    putc(' ');
+
+    cursor_set_position(new_cursor_pos);
+    vga_set_print_position(new_cursor_pos);
+  }
+}
+
+void shell_process_extended_key(Shell* shell, KeyEvent key) {
+  switch (key.code) {
+    case KEY_EVENT_EXTENDED_CODE_LEFT:
+      if (shell->input_index != 0) {
+        shell->input_index--;
+      }
+      break;
+    case KEY_EVENT_EXTENDED_CODE_RIGHT:
+      if (shell->input_index < SHELL_MAX_INPUT_SIZE) {
+        shell->input_index++;
+      }
+      break;
+  } 
+}
+
 void shell_read_line(Shell* shell) {
   memset(shell->input, 0, SHELL_MAX_INPUT_SIZE);
   while (1) {
     KeyEvent key = keyboard_get_input();
-    if (!key.is_release && key.chr) {
+    if (key.is_release) {
+      continue;
+    }
+    if (key.chr && !key.is_extended) {
       if (key.chr == '\b') {
-        if (shell->input_index != 0) {
-          shell->input[shell->input_index] = '\0';
-          shell->input_index--;
-
-          uint16_t new_cursor_pos = cursor_get_position() - 1;
-          cursor_set_position(new_cursor_pos);
-          vga_set_print_position(new_cursor_pos);
-
-          putc(' ');
-
-          cursor_set_position(new_cursor_pos);
-          vga_set_print_position(new_cursor_pos);
-        }
+        shell_process_backspace(shell);
         continue;
       }
 
@@ -65,6 +88,8 @@ void shell_read_line(Shell* shell) {
         shell->input_index = 0;
         break;
       }
+    } else if (key.is_extended) {
+      shell_process_extended_key(shell, key);
     }
   }
 

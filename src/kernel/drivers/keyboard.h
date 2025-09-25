@@ -26,10 +26,24 @@ typedef enum KeyboardStatus {
   KEYBOARD_STATUS_EXTENDED_SCANCODE = 0x40,
 } KeyboardStatus;
 
+typedef enum KeyEventExtendedCode {
+  KEY_EVENT_EXTENDED_CODE_LEFT = 0x4B,
+  KEY_EVENT_EXTENDED_CODE_RIGHT = 0x4D,
+  KEY_EVENT_EXTENDED_CODE_UP = 0x48,
+  KEY_EVENT_EXTENDED_CODE_DOWN = 0x50,
+  KEY_EVENT_EXTENDED_CODE_INSERT = 0x52,
+  KEY_EVENT_EXTENDED_CODE_HOME = 0x47,
+  KEY_EVENT_EXTENDED_CODE_PRIOR = 0x49,
+  KEY_EVENT_EXTENDED_CODE_DELETE = 0x53,
+  KEY_EVENT_EXTENDED_CODE_END = 0x4F,
+  KEY_EVENT_EXTENDED_CODE_NEXT = 0x51,
+} KeyEventExtendedCode;
+
 typedef struct KeyEvent {
   uint8_t code;
   char chr;
   bool is_release;
+  bool is_extended;
 } KeyEvent;
 
 typedef struct Keyboard {
