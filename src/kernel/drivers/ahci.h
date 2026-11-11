@@ -143,22 +143,21 @@ typedef struct AHCIHostBusAdapter {
 
 typedef struct AHCICommandHeader {
   uint8_t command_fis_length : 5;
-  
   uint8_t atapi : 1;
   uint8_t write : 1;
   uint8_t prefetchable : 1;
+
   uint8_t reset : 1;
   uint8_t bist : 1;
   uint8_t clear_busy : 1;
   uint8_t reserved0 : 1;
-  
   uint8_t port_multiplier_port : 4;
   
   uint16_t physical_region_desc_table_length;
   volatile uint32_t physical_region_desc_table_byte_count;
   
   uint32_t command_table_desc_base_address;
-  uint8_t command_table_desc_base_address_upper;
+  uint32_t command_table_desc_base_address_upper;
 
   uint32_t reserved1[4];
 } __attribute__((packed)) AHCICommandHeader;
@@ -170,8 +169,7 @@ typedef struct AHCIPhysRegionDescTableEntry {
 
   uint32_t byte_count : 22;
   uint32_t reserved1 : 9;
-
-  uint32_t interrupt_on_complete;
+  uint32_t interrupt_on_complete : 1;
 } __attribute__((packed)) AHCIPhysRegionDescTableEntry;
 
 typedef struct AHCICommandTable {

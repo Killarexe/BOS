@@ -17,7 +17,10 @@ uint8_t shell_clear_command(uint8_t argc, char** argv) {
 }
 
 uint8_t shell_echo_command(uint8_t argc, char** argv) {
-  if (argc > 1) {
+  if (argc < 1) {
+    return 0;
+  }
+  for (uint8_t i = 1; i < argc; i++) {
     printf("%s", argv[1]);
   }
   putc('\n');
@@ -147,9 +150,58 @@ uint8_t shell_ping_command(uint8_t argc, char** argv) {
 }
 
 uint8_t shell_help_command(uint8_t argc, char** argv) {
-  for (uint8_t i = 0; i < sizeof(BUILTIN_COMMANDS_STR) / sizeof(char*); i++) {
+  for (uint16_t i = 0; i < sizeof(BUILTIN_COMMANDS_STR) / sizeof(char*); i++) {
     printf("%s, ", BUILTIN_COMMANDS_STR[i]);
   }
   putc('\n');
+  return 0;
+}
+
+uint8_t shell_testrd_command(uint8_t argc, char** argv) {
+  if (argc < 3) {
+    printf("No argument.\n");
+    return 0;
+  }
+  uint8_t device_id = (uint8_t)atoi(argv[1]);
+  if (device_id >= device_manager_get_device_count()) {
+    printf("Device ID out of bounds.\n");
+    return 0;
+  }
+  Device* device = device_manager_get(device_id);
+  uint8_t buffer[512];
+  uint16_t address = (uint16_t)atoi(argv[2]);
+  if (!device->read(device, address, buffer, 1)) {
+    printf("Failed to read device.\n");
+    return 1;
+  }
+  for (uint16_t i = 0; i < sizeof(buffer) / 2; i++) {
+    if (!(i % 16)) {
+      printf("\n%X: ", i);
+    }
+    printf("%X ", buffer[i]);
+  }
+  printf("\nDone! %i\n", address);
+  return 0;
+}
+
+uint8_t shell_testwr_command(uint8_t argc, char** argv) {
+  if (argc < 3) {
+    printf("No argument.\n");
+    return 0;
+  }
+
+  uint8_t device_id = (uint8_t)atoi(argv[1]);
+  if (device_id >= device_manager_get_device_count()) {
+    printf("Device ID out of bounds.\n");
+    return 0;
+  }
+
+  uint16_t address = (uint16_t)atoi(argv[2]);
+
+  Device* device = device_manager_get(device_id);
+  uint8_t buffer[512];
+  memset(buffer, 0x67, 512);
+  device->write(device, address, buffer, 1);
+  printf("Done! %i\n", address);
   return 0;
 }

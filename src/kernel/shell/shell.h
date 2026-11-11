@@ -3,7 +3,7 @@
 
 #include "stdint.h"
 
-#define SHELL_MAX_INPUT_SIZE 256
+#define SHELL_MAX_INPUT_SIZE 255
 #define SHELL_MAX_HISTORY_SIZE 16
 
 typedef struct Shell {

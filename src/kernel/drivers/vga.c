@@ -22,7 +22,9 @@ void vga_put_chr(char chr) {
       break;
     
     case '\t':
-      for (uint8_t i = 0; i < TAB_SIZE; i++) {
+      uint16_t x_position = (print_position % VGA_WIDTH) + 1;
+      uint16_t tab_spaces = TAB_SIZE - (x_position % TAB_SIZE);
+      for (uint8_t i = 0; i < tab_spaces; i++) {
         vga_put_chr(' ');
       }
       break;

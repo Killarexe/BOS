@@ -8,7 +8,7 @@
 #define VGA_BUFFER_SIZE VGA_WIDTH * VGA_HEIGHT
 #define VGA_BUFFER ((uint16_t*)0x000B8000)
 
-#define TAB_SIZE 2
+#define TAB_SIZE 4
 #define DEFAULT_COLOR 0x0F
 
 typedef enum VGAColor {

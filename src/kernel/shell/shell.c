@@ -29,6 +29,7 @@ void shell_init(Shell* shell) {
   pit_play_square(440);
   pit_sleep(100);
   pit_stop_square();
+  pit_sleep(1000);
 
   cursor_enable(14, 15);
   cursor_set_position(vga_get_print_position());
@@ -56,11 +57,21 @@ void shell_process_extended_key(Shell* shell, KeyEvent key) {
     case KEY_EVENT_EXTENDED_CODE_LEFT:
       if (shell->input_index != 0) {
         shell->input_index--;
+        uint16_t cursor_position = cursor_get_position();
+        uint16_t cursor_line = (cursor_position - (cursor_position % VGA_WIDTH)) / VGA_WIDTH;
+        uint16_t new_cursor_position = vga_index(shell->input_index + 2, cursor_line);
+        cursor_set_position(new_cursor_position);
+        vga_set_print_position(new_cursor_position);
       }
       break;
     case KEY_EVENT_EXTENDED_CODE_RIGHT:
-      if (shell->input_index < SHELL_MAX_INPUT_SIZE) {
+      if (shell->input_index <= shell->input_size) {
         shell->input_index++;
+        uint16_t cursor_position = cursor_get_position();
+        uint16_t cursor_line = (cursor_position - (cursor_position % VGA_WIDTH)) / VGA_WIDTH;
+        uint16_t new_cursor_position = vga_index(shell->input_index + 2, cursor_line);
+        cursor_set_position(new_cursor_position);
+        vga_set_print_position(new_cursor_position);
       }
       break;
   } 
@@ -79,13 +90,26 @@ void shell_read_line(Shell* shell) {
         continue;
       }
 
+      if (key.chr != '\n' && key.chr && shell->input_size == 0xFF) {
+        continue;
+      }
+
       putc(key.chr);
       shell->input[shell->input_index] = key.chr;
       shell->input_index++;
-      cursor_set_position(vga_get_print_position());
+      if (shell->input_index > shell->input_size) {
+        shell->input_size++;
+      }
+
+      uint16_t cursor_position = cursor_get_position();
+      uint16_t cursor_line = (cursor_position - (cursor_position % VGA_WIDTH)) / VGA_WIDTH;
+      uint16_t new_cursor_position = vga_index(shell->input_index + 2, cursor_line);
+      cursor_set_position(new_cursor_position);
+
       if (key.chr == '\n') {
-        shell->input[shell->input_index - 1] = '\0';
+        shell->input[shell->input_size - 1] = '\0';
         shell->input_index = 0;
+        shell->input_size = 0;
         break;
       }
     } else if (key.is_extended) {
@@ -132,7 +156,7 @@ void shell_execute_line(Shell* shell, uint8_t commands_size) {
   char** args = shell->commands;
   bool command_found = false;
 
-  for (uint8_t i = 0; i < sizeof(BUILTIN_COMMANDS_STR) / sizeof(char*); i++) {
+  for (uint16_t i = 0; i < sizeof(BUILTIN_COMMANDS_STR) / sizeof(char*); i++) {
     if (strcmp(args[0], BUILTIN_COMMANDS_STR[i]) == 0) {
       shell->last_exit_code = (*BUILTIN_COMMANDS_FUNC[i])(commands_size, args);
       command_found = true;
@@ -152,7 +176,6 @@ void shell_update(Shell* shell) {
   cursor_set_position(vga_get_print_position());
   shell_read_line(shell);
   uint8_t commands_size = shell_parse_line(shell);
-  
   if (commands_size != 0) {
     shell_execute_line(shell, commands_size);
   }

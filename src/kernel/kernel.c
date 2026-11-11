@@ -26,42 +26,52 @@ void __attribute__((section(".entry"))) start() {
   cursor_disable();
   printf("BOS kernel initialization...\n");
   
-  printf("Loading Global Description Table (GDT)... ");
+  printf("Loading Global Description Table (GDT)...\t");
   GDT_init();
   printf("\x1b\x02[OK]\n\x1b");
   
-  printf("Loading Interrupt Description Table (IDT)... ");
+  printf("Loading Interrupt Description Table (IDT)...\t");
   IDT_init();
   printf("\x1b\x02[OK]\n\x1b");
   
-  printf("Adding Interrupt handlers (ISR)... ");
+  printf("Adding Interrupt handlers (ISR)...\t");
   ISR_init();
   printf("\x1b\x02[OK]\n\x1b");
 
-  printf("Starting PCI Manager...");
+  printf("Starting PCI Manager...\t");
   pci_probe();
   printf("\x1b\x02[OK]\n\x1b");
 
-  printf("Setup Keyboard... ");
+  printf("Setup Keyboard...\t");
   keyboard_init();
   printf("\x1b\x02[OK]\n\x1b");
 
-  printf("Setup Interrupts (IRQ)... ");
+  printf("Setup Interrupts (IRQ)...\t");
   IRQ_init();
   printf("\x1b\x02[OK]\n\x1b");
 
-  printf("Allocating Heap with size %u KiB...", HEAP_SIZE / 1024);
+  printf("Allocating Heap with size %u KiB...\t", HEAP_SIZE / 1024);
   memory_init(&__end, HEAP_SIZE);
   printf("\x1b\x02[OK]\n\x1b");
 
-  printf("Starting Device Manager... ");
+  printf("Starting Device Manager...\t");
   device_manager_init();
-  ata_probe();
-  ahci_probe();
-  uhci_probe();
   printf("\x1b\x02[OK]\n\x1b");
+  
+  printf("\tProbing ATA disks...\t");
+  ata_probe();
+  printf("\t\x1b\x02[OK]\n\x1b");
 
-  printf("Initializing Shell (BOSS)... ");
+  printf("\tProbing AHCI disks...\t");
+  ahci_probe();
+  printf("\t\x1b\x02[OK]\n\x1b");
+
+  printf("\tProbing UHCI devices...\t");
+  if (uhci_probe()) {
+    printf("\t\x1b\x02[OK]\n\x1b");
+  }
+
+  printf("Starting shell...");
 
   Shell shell;
   shell_init(&shell);

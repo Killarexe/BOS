@@ -43,17 +43,20 @@ bool ata_wait_ready(ATADrive* drive, uint32_t timeout) {
   while (timeout--) {
     status = ata_read_register_byte(drive, ATA_REGISTER_STATUS);
 
-    if ((status & ATA_STATUS_READY) && !(status & ATA_STATUS_BUSY)) {
+    if ((status & ATA_STATUS_READY) && !(status & ATA_STATUS_BUSY) && !(status & ATA_STATUS_DATA_REQUEST)) {
       return true;
     }
 
-    if (status & ATA_STATUS_ERROR) {
+    if (status & (ATA_STATUS_ERROR | ATA_STATUS_DRIVE_FAULT)) {
+      uint8_t error_code = ata_read_register_byte(drive, ATA_REGISTER_ERROR);
+      printf("[ERROR]: ATA Error while waiting the disk, code: 0x%x\n", error_code);
       return false;
     }
 
     io_wait();
   }
 
+  printf("[ERROR]: ATA Error while waiting the disk, no response\n");
   return false;
 }
 
@@ -63,17 +66,20 @@ bool ata_wait_data_request(ATADrive* drive, uint32_t timeout) {
   while (timeout--) {
     status = ata_read_register_byte(drive, ATA_REGISTER_STATUS);
 
-    if (status & ATA_STATUS_DATA_REQUEST) {
+    if (!(status & ATA_STATUS_BUSY) && (status & ATA_STATUS_DATA_REQUEST)) {
       return true;
     }
 
-    if (status & ATA_STATUS_ERROR) {
+    if (status & (ATA_STATUS_ERROR | ATA_STATUS_DRIVE_FAULT)) {
+      uint8_t error_code = ata_read_register_byte(drive, ATA_REGISTER_ERROR);
+      printf("[ERROR]: ATA Error while waiting for data, code: 0x%x\n", error_code);
       return false;
     }
 
     io_wait();
   }
 
+  printf("[ERROR]: ATA Error while waiting for data, no response\n");
   return false;
 }
 
@@ -86,28 +92,34 @@ bool ata_identify(ATADrive* drive) {
   uint16_t identify_data[256];
   ata_select_drive(drive);
 
-  ata_write_register_byte(drive, ATA_REGISTER_COMMAND, 0x08);
-  io_wait();
-
   ata_write_register_byte(drive, ATA_REGISTER_SECTOR_COUNT, 0);
   ata_write_register_byte(drive, ATA_REGISTER_BLOCK_ADDRESS_LOW, 0);
   ata_write_register_byte(drive, ATA_REGISTER_BLOCK_ADDRESS_MID, 0);
   ata_write_register_byte(drive, ATA_REGISTER_BLOCK_ADDRESS_HIGH, 0);
 
   ata_write_register_byte(drive, ATA_REGISTER_COMMAND, ATA_COMMAND_IDENTIFY);
+  io_wait();
+
 
   if (ata_read_register_byte(drive, ATA_REGISTER_STATUS) == ATA_STATUS_NO_DRIVE) {
-    //printf("Failed to identify: No drive...\n");
     return false;
   }
 
-  if (!ata_wait_ready(drive, 10000)) {
-    //printf("Failed to identify: No ready...\n");
+  uint16_t ready_timeout = 10000;
+  do {
+    ATAStatus status = ata_read_register_byte(drive, ATA_REGISTER_STATUS);
+    if (!(status & ATA_STATUS_BUSY)) {
+      break;
+    }
+    io_wait();
+  } while (ready_timeout--);
+
+  if (!ready_timeout) {
+    printf("[ERROR]: ATA Error failed to identify drive, too busy.\n");
     return false;
   }
 
   if (!ata_wait_data_request(drive, 10000)) {
-    //printf("Failed to identify: No drq...\n");
     return false;
   }
 
@@ -115,7 +127,7 @@ bool ata_identify(ATADrive* drive) {
     identify_data[i] = ata_read_register_word(drive, ATA_REGISTER_DATA);
   }
 
-  drive->sector_count = *(uint32_t*)&identify_data[60];
+  drive->sector_count = identify_data[60] | ((uint32_t)identify_data[61] << 16);
 
   for (uint8_t i = 0; i < 20; i++) {
     uint16_t model_name_data = identify_data[27 + i];
@@ -133,7 +145,8 @@ bool ata_identify(ATADrive* drive) {
 }
 
 void ata_set_block_address_28bit(ATADrive* drive, uint32_t block_address) {
-  ata_write_register_byte(drive, ATA_REGISTER_DRIVE, (drive->is_slave ? 0xB0 : 0xA0) | ((block_address >> 24) & 0x0F));
+  ata_write_register_byte(drive, ATA_REGISTER_DRIVE, (drive->is_slave ? 0xF0 : 0xE0) | ((block_address >> 24) & 0x0F));
+  io_wait();
   ata_write_register_byte(drive, ATA_REGISTER_BLOCK_ADDRESS_HIGH, (block_address >> 16) & 0xFF);
   ata_write_register_byte(drive, ATA_REGISTER_BLOCK_ADDRESS_MID, (block_address >> 8) & 0xFF);
   ata_write_register_byte(drive, ATA_REGISTER_BLOCK_ADDRESS_LOW, block_address & 0xFF);
@@ -144,9 +157,8 @@ uint8_t ata_get_drive_count() {
 }
 
 bool ata_add_drive(ATADrive* drive) {
-  //printf("Try to add ATA drive: r: 0x%x, c:0x%x, s: %s\n", drive->base_register, drive->base_control, drive->is_slave ? "true" : "false");
   if (drives_last_index >= ATA_MAX_DRIVES_COUNT) {
-    //printf("No enough drives...\n");
+    printf("[ERROR]: ATA Error too much drives in the computer.\n");
     return false;
   }
   if (ata_identify(drive)) {
@@ -160,7 +172,6 @@ bool ata_add_drive(ATADrive* drive) {
     device.type = DEVICE_TYPE_BLOCK;
     device_manager_add(&device);
     drives_last_index++;
-    printf("Yes!\n");
     return true;
   }
   return false;
@@ -232,9 +243,9 @@ bool ata_read(Device* device, uint32_t block_address, uint8_t* buffer, uint32_t 
   uint16_t* buf = (uint16_t*)buffer;
 
   ata_select_drive(drive);
-  ata_set_block_address_28bit(drive, block_address);
 
   for (uint32_t sector = 0; sector < sector_count; sector++) {
+    ata_set_block_address_28bit(drive, block_address + sector);
     ata_write_register_byte(drive, ATA_REGISTER_SECTOR_COUNT, 1);
     ata_write_register_byte(drive, ATA_REGISTER_COMMAND, ATA_COMMAND_READ_PIO);
 
@@ -260,9 +271,9 @@ bool ata_write(Device* device, uint32_t block_address, uint8_t* buffer, uint32_t
   uint16_t* buf = (uint16_t*)buffer;
 
   ata_select_drive(drive);
-  ata_set_block_address_28bit(drive, block_address);
 
   for (uint32_t sector = 0; sector < sector_count; sector++) {
+    ata_set_block_address_28bit(drive, block_address + sector);
     ata_write_register_byte(drive, ATA_REGISTER_SECTOR_COUNT, 1);
     ata_write_register_byte(drive, ATA_REGISTER_COMMAND, ATA_COMMAND_WRITE_PIO);
 
@@ -271,7 +282,7 @@ bool ata_write(Device* device, uint32_t block_address, uint8_t* buffer, uint32_t
     }
 
     for (uint16_t i = 0; i < 256; i++) {
-      ata_write_register_word(drive, ATA_REGISTER_DATA, buffer[sector * 256 + i]);
+      ata_write_register_word(drive, ATA_REGISTER_DATA, buf[sector * 256 + i]);
     }
 
     if (!ata_wait_ready(drive, 10000)) {
@@ -279,5 +290,6 @@ bool ata_write(Device* device, uint32_t block_address, uint8_t* buffer, uint32_t
     }
   }
 
-  return true;
+  ata_write_register_byte(drive, ATA_REGISTER_COMMAND, ATA_COMMAND_CACHE_FLUSH);
+  return ata_wait_ready(drive, 10000);
 }

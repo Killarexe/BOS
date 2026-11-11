@@ -6,7 +6,7 @@ Device devices[DEVICE_MANAGER_MAX_DEVICES];
 uint16_t device_last_index;
 
 void device_manager_init() {
-  memset(devices, 0, DEVICE_MANAGER_MAX_DEVICES);
+  memset(devices, 0, DEVICE_MANAGER_MAX_DEVICES * sizeof(Device));
   device_last_index = 0;
 }
 

@@ -132,6 +132,14 @@ typedef struct PCIDevice {
   PCIHeader headers[8];
 } PCIDevice;
 
+uint32_t pci_read_register_long(uint8_t bus, uint8_t slot, uint8_t function, uint8_t reg);
+
+uint16_t pci_read_register_word(uint8_t bus, uint8_t slot, uint8_t function, uint8_t reg);
+
+uint8_t pci_read_register_byte(uint8_t bus, uint8_t slot, uint8_t function, uint8_t reg);
+
+void pci_write_register_word(uint8_t bus, uint8_t slot, uint8_t function, uint8_t reg, uint16_t value);
+
 void pci_probe();
 
 PCIDevice* pci_get_device(uint8_t id);
