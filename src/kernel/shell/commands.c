@@ -10,6 +10,7 @@
 #include "../drivers/device.h"
 #include "../drivers/pci.h"
 #include "../drivers/pit.h"
+#include "../file_systems/fat12.h"
 
 uint8_t shell_clear_command(uint8_t argc, char** argv) {
   clrscr();
@@ -38,6 +39,29 @@ uint8_t shell_reboot_command(uint8_t argc, char** argv) {
 }
 
 uint8_t shell_rm_command(uint8_t argc, char** argv) {
+  if (argc < 2) {
+    printf("No argument.\n");
+    return 0;
+  }
+
+  fat12_t fat;
+  uint8_t device_id = (uint8_t)atoi(argv[1]);
+  if (device_manager_get_device_count() <= device_id) {
+    printf("Device ID out of bounds.\n");
+    return 0;
+  }
+  if (!fat12_init(&fat, device_manager_get(device_id))) {
+    printf("Too bad...\n");
+    return 0;
+  }
+
+  printf("FAT12 Info:\n");
+  printf("\t- Volume Name: %s\n", fat.data.boot_sector.fat.volume_label);
+  printf("\t- Volume ID: %d\n", fat.data.boot_sector.fat.volume_id);
+
+  fat12_deinit(&fat);
+
+  printf("Success!\n");
   return 0;
 }
 
