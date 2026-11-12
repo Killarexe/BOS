@@ -12,6 +12,7 @@ typedef struct ShellCommand {
 uint8_t shell_clear_command(uint8_t argc, char** argv);
 uint8_t shell_echo_command(uint8_t argc, char** argv);
 uint8_t shell_reboot_command(uint8_t argc, char** argv);
+uint8_t shell_rf_command(uint8_t argc, char** argv);
 uint8_t shell_rm_command(uint8_t argc, char** argv);
 uint8_t shell_stclr_command(uint8_t argc, char** argv);
 uint8_t shell_stkbd_command(uint8_t argc, char** argv);
@@ -51,7 +52,7 @@ static uint8_t (*BUILTIN_COMMANDS_FUNC[]) (uint8_t, char**) = {
   &shell_ping_command,
   &shell_ping_command,
   &shell_ping_command,
-  &shell_ping_command,
+  &shell_rf_command,
   &shell_ping_command,
   &shell_ping_command,
   &shell_ping_command,

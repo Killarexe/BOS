@@ -92,9 +92,9 @@ typedef struct fat12_s {
 } fat12_t;
 
 bool fat12_init(fat12_t* fat, Device* Device);
-fat12_file_t* fat12_open(fat12_t* fat);
-uint32_t fat12_read(fat12_t* fat, const char* path);
-bool fat12_read_entry(fat12_t* fat, fat12_file_t* file, uint32_t byte_count, void* data_out);
+fat12_file_t* fat12_open(fat12_t* fat, const char* path);
+uint32_t fat12_read(fat12_t* fat, fat12_file_t* file, uint32_t byte_count, void* data_out);
+bool fat12_read_entry(fat12_t* fat, fat12_file_t* file, fat12_directory_entry_t* directory);
 void fat12_close(fat12_t* fat, fat12_file_t* file);
 void fat12_deinit(fat12_t* fat);
 

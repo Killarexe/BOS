@@ -1,1 +1,1 @@
-Hello, world!
+Hello, from a fat12 file!

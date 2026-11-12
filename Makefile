@@ -55,6 +55,6 @@ clean:
 
 run: $(BUILD_DIR)/$(NAME).img
 	@echo "Executing..."
-	#$(VM_EXEC) -audiodev sdl,id=pcspk -machine pcspk-audiodev=pcspk -hdd $<
-	$(VM_EXEC) -audiodev sdl,id=pcspk -machine pcspk-audiodev=pcspk -drive id=disk,file=$<,if=none -device ahci,id=ahci -device ide-hd,drive=disk,bus=ahci.0
+	$(VM_EXEC) -audiodev sdl,id=pcspk -machine pcspk-audiodev=pcspk -hdd $<
+	#$(VM_EXEC) -audiodev sdl,id=pcspk -machine pcspk-audiodev=pcspk -drive id=disk,file=$<,if=none -device ahci,id=ahci -device ide-hd,drive=disk,bus=ahci.0
 	#$(VM_EXEC) -audiodev sdl,id=pcspk -M pc -machine pcspk-audiodev=pcspk -drive id=usbstick,file=$<,if=none -usb -device usb-ehci,id=ehci -device usb-storage,drive=usbstick,bus=ehci.0 -device usb-tablet,bus=usb-bus.0

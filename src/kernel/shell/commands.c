@@ -1,16 +1,17 @@
 #include "commands.h"
-#include "stdint.h"
-#include "stdlib.h"
+#include "../stdint.h"
+#include "../stdlib.h"
 #include "../stdio.h"
 #include "../drivers/vga.h"
 #include "../panic.h"
-#include "string.h"
+#include "../string.h"
 #include "../drivers/keyboard.h"
 #include "../io.h"
 #include "../drivers/device.h"
 #include "../drivers/pci.h"
 #include "../drivers/pit.h"
 #include "../file_systems/fat12.h"
+#include "../ctype.h"
 
 uint8_t shell_clear_command(uint8_t argc, char** argv) {
   clrscr();
@@ -38,6 +39,44 @@ uint8_t shell_reboot_command(uint8_t argc, char** argv) {
   return 0;
 }
 
+uint8_t shell_rf_command(uint8_t argc, char** argv) {
+  if (argc < 3) {
+    printf("No argument.\n");
+    return 0;
+  }
+
+  uint8_t device_id = (uint8_t)atoi(argv[1]);
+  if (device_manager_get_device_count() <= device_id) {
+    printf("Device ID out of bounds.\n");
+    return 0;
+  }
+
+  char* file_path = argv[2];
+
+  fat12_t fat;
+  if (!fat12_init(&fat, device_manager_get(device_id))) {
+    return 0;
+  }
+
+  char buffer[100];
+  uint32_t read;
+  fat12_file_t* file = fat12_open(&fat, file_path);
+  if (file == nullptr) {
+    fat12_deinit(&fat);
+    return 0;
+  }
+
+  while ((read = fat12_read(&fat, file, sizeof(buffer), buffer))) {
+    for (uint32_t i = 0; i < read; i++) {
+      putc(buffer[i]);
+    }
+  }
+
+  fat12_close(&fat, file);
+  fat12_deinit(&fat);
+  return 0;
+}
+
 uint8_t shell_rm_command(uint8_t argc, char** argv) {
   if (argc < 2) {
     printf("No argument.\n");
@@ -56,8 +95,30 @@ uint8_t shell_rm_command(uint8_t argc, char** argv) {
   }
 
   printf("FAT12 Info:\n");
-  printf("\t- Volume Name: %s\n", fat.data.boot_sector.fat.volume_label);
+  char name[12] = {};
+  char system_id[9] = {};
+  memcpy((void*)name, fat.data.boot_sector.fat.volume_label, 11);
+  memcpy((void*)system_id, fat.data.boot_sector.fat.system_id, 8);
+  name[11] = '\0';
+  system_id[8] = '\0';
+
+  printf("\t- Volume Name: %s\n", name);
   printf("\t- Volume ID: %d\n", fat.data.boot_sector.fat.volume_id);
+  printf("\t- System ID: %s\n", system_id);
+
+  printf("FAT12 Root files:\n");
+
+  fat12_file_t* file = fat12_open(&fat, "/");
+  fat12_directory_entry_t entry;
+  int i = 0;
+  while (fat12_read_entry(&fat, file, &entry) && i++ < 5) {
+    putc('\t');
+    for (int i = 0; i < 11; i++) {
+      putc(entry.name[i]);
+    }
+    putc('\n');
+  }
+  fat12_close(&fat, file);
 
   fat12_deinit(&fat);
 
